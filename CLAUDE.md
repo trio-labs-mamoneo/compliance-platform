@@ -75,16 +75,19 @@ Modelo **M3: híbrido relacional + JSONB**. El análisis y el benchmark están e
 - El tenant sale siempre del token, nunca de la URL ni del cuerpo.
 - Datos de salud (sector clínicas) → RGPD art. 9: cifrado en reposo y sin datos de pacientes en el MVP.
 
-## Estado (17/12/2026)
-Escrito sin poder compilar Java (Maven Central bloqueado en el entorno de origen). Sí está verificado:
+## Estado (20/12/2026)
+- **La app completa compila y arranca en local** con `podman compose ... --profile app up -d --build` (WSL): los 3 servicios, Keycloak, Postgres y la web en :5173 con login real.
+- Los tests (`mvn verify`) aún no se han ejecutado: el build de Docker usa `-DskipTests`.
+
+Antes, en el entorno de origen (sin Maven Central), se verificó:
 - El dominio de compliance-service y de company-service compila con `javac` y calcula bien (303 del 4T → 1/2/2027 por caer en sábado; `NOT_COVERED` en municipios sin cubrir).
 - Los esquemas SQL y las migraciones V1, V2 y demo se han ejecutado en PostgreSQL 16, incluida la restricción `EXCLUDE` y el upsert de reglas.
 - El frontend compila (`npm run build`) y se ha revisado con capturas en escritorio y en móvil.
 
 ## Pendiente (en orden)
-1. `mvn verify` y corregir lo que falle (es lo primero: nada de Spring se ha compilado aún).
+1. `mvn verify` y corregir lo que falle (el código compila, pero los tests no se han ejecutado nunca).
 2. Tests de integración con Testcontainers: `JdbcRuleCatalog` (importar packs dos veces sin duplicar) y `CompanyPersistenceAdapter`.
-3. Probar `lanzar-todo.cmd` de extremo a extremo con Keycloak y corregir lo que falle (los Dockerfiles y el perfil `app` no se han podido ejecutar en el entorno de origen).
+3. Revisar de extremo a extremo con login real los tres roles (cliente, empleado y administración); la administración fallará hasta resolver el punto 4.
 4. Vista de administración de punta a punta: compliance-service debe aceptar a `platform-admin` sin claim `tenant_id` (hoy `CurrentTenant.get()` falla) y leer la empresa vía `/admin/companies/{id}`. Añadir también un endpoint de resumen por cliente para la cartera (hoy el frontend hace una llamada por empresa).
 5. Endpoint `GET /sector-packs/{code}/attributes` (el frontend lo simula en `api/client.ts`) y validar `company.attributes` contra ese esquema.
 6. **tenant-service (backoffice)** para `platform-admin`: alta de tenants (empresa, gestoría o colegio y dedicado), plan, packs activos, feature flags y branding en JSONB; crea el grupo en Keycloak. Mueve aquí la tabla `tenant` de company-service. Panel de gestión de todos los clientes en el frontend (ruta `/admin`, solo para el rol `platform-admin`).
