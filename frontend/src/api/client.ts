@@ -1,7 +1,7 @@
 // Cliente HTTP de la API. Con VITE_USE_MOCKS=true devuelve los datos de ejemplo y no llama al backend.
 import { getToken } from '../auth/keycloak'
 import * as mocks from './mocks'
-import type { Company, CompanyProfile, Obligation, SectorAttribute } from './types'
+import type { Company, CompanyProfile, CustomObligationInput, Obligation, SectorAttribute } from './types'
 
 export const USE_MOCKS = import.meta.env.VITE_USE_MOCKS !== 'false'
 
@@ -15,6 +15,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const problem = await response.json().catch(() => ({}))
     throw new Error(problem.detail ?? `Error ${response.status} al llamar a ${path}`)
   }
+  if (response.status === 204) return undefined as T
   return response.json() as Promise<T>
 }
 
@@ -24,9 +25,21 @@ export async function listCompanies(asPlatformAdmin: boolean, demoCompanyId?: st
   return request<Company[]>(asPlatformAdmin ? '/admin/companies' : '/companies')
 }
 
-export async function listObligations(companyId: string): Promise<Obligation[]> {
-  if (USE_MOCKS) return mocks.obligationsByCompany[companyId] ?? []
-  return request<Obligation[]>(`/companies/${companyId}/obligations`)
+/** Obligaciones de una empresa. La administración usa su propia ruta, que no filtra por tenant. */
+export async function listObligations(companyId: string, asPlatformAdmin = false): Promise<Obligation[]> {
+  if (USE_MOCKS) return mocks.obligationsFor(companyId)
+  return request<Obligation[]>(`${asPlatformAdmin ? '/admin' : ''}/companies/${companyId}/obligations`)
+}
+
+/** Añade una obligación propia al calendario del cliente. */
+export async function addCustomObligation(companyId: string, input: CustomObligationInput): Promise<void> {
+  if (USE_MOCKS) return mocks.addCustom(companyId, input)
+  await request(`/companies/${companyId}/obligations/custom`, { method: 'POST', body: JSON.stringify(input) })
+}
+
+export async function removeCustomObligation(companyId: string, code: string): Promise<void> {
+  if (USE_MOCKS) return mocks.removeCustom(companyId, code)
+  await request(`/companies/${companyId}/obligations/custom/${code}`, { method: 'DELETE' })
 }
 
 export async function updateProfile(companyId: string, profile: CompanyProfile): Promise<Company> {

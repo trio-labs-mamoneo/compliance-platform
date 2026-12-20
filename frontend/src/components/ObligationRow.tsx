@@ -1,5 +1,8 @@
 // Fila de obligación: fecha, qué hay que hacer y ante quién, y en qué punto está.
+import { removeCustomObligation } from '../api/client'
 import type { Obligation } from '../api/types'
+import { canManageOwnObligations } from '../auth/keycloak'
+import { useApp } from '../state/AppContext'
 import { authorityLabel, dueLabel, periodLabel } from '../lib/format'
 import { DateLeaf } from './DateLeaf'
 import { Stamp } from './Stamp'
@@ -14,12 +17,14 @@ export function ObligationRow({ o, compact = false }: { o: Obligation; compact?:
       <div className="row__body">
         <p className="row__title">{o.title}</p>
         <p className="row__meta">
-          <span>{authorityLabel(o.authority)}</span>
+          {o.custom ? <span className="tag-own">Añadida por ti</span> : <span>{authorityLabel(o.authority)}</span>}
           {period && !compact && <span>{period}</span>}
+          {o.notes && !compact && <span className="row__notes">{o.notes}</span>}
         </p>
       </div>
       <div className="row__state">
         {done && o.doneOn ? <Stamp on={o.doneOn} /> : <RowState o={o} />}
+        {o.custom && !compact && <RemoveOwn o={o} />}
       </div>
     </li>
   )
@@ -30,4 +35,16 @@ function RowState({ o }: { o: Obligation }) {
   if (o.status === 'NOT_COVERED') return <span className="pill pill--gap">Sin cubrir aún</span>
   if (!o.dueDate) return <span className="row__hint">{o.periodicity === 'ON_EXPIRY' ? 'Falta la fecha de caducidad' : 'Permanente'}</span>
   return <span className={`row__due ${o.status === 'OVERDUE' ? 'is-overdue' : ''}`}>{dueLabel(o.dueDate)}</span>
+}
+
+/** Quitar una obligación propia. Borra la regla entera, también sus repeticiones, y lo avisa antes. */
+function RemoveOwn({ o }: { o: Obligation }) {
+  const { user, company, refresh } = useApp()
+  if (!company || !canManageOwnObligations(user)) return null
+  const remove = async () => {
+    if (!window.confirm(`¿Quitar "${o.title}" de tu calendario? Si se repite, se quitan todas sus fechas.`)) return
+    await removeCustomObligation(company.id, o.ruleCode)
+    refresh()
+  }
+  return <button className="row__remove" onClick={remove}>Quitar</button>
 }

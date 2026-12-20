@@ -2,6 +2,8 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { USE_MOCKS } from './api/client'
 import { Sidebar } from './components/Sidebar'
 import { InkFilter } from './components/Stamp'
+import { AdminCalendarPage } from './pages/admin/AdminCalendarPage'
+import { ClientDetailPage } from './pages/admin/ClientDetailPage'
 import { ClientsPage } from './pages/admin/ClientsPage'
 import { SectorsPage } from './pages/admin/SectorsPage'
 import { CalendarPage } from './pages/CalendarPage'
@@ -48,6 +50,8 @@ function Shell() {
           <Route path="/documentos" element={companyPage(<DocumentsPage />)} />
           <Route path="/empresa" element={companyPage(<CompanyPage />)} />
           <Route path="/admin" element={adminPage(<ClientsPage />)} />
+          <Route path="/admin/clientes/:id" element={adminPage(<ClientDetailPage />)} />
+          <Route path="/admin/calendario" element={adminPage(<AdminCalendarPage />)} />
           <Route path="/admin/sectores" element={adminPage(<SectorsPage />)} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

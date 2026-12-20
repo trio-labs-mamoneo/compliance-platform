@@ -14,6 +14,7 @@ const CLIENT_LINKS = [
 
 const ADMIN_LINKS = [
   { to: '/admin', label: 'Clientes' },
+  { to: '/admin/calendario', label: 'Calendario de clientes' },
   { to: '/admin/sectores', label: 'Sectores' },
 ]
 

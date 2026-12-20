@@ -66,7 +66,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (admin) {
           // Pendiente en el backend: un endpoint de resumen evitaría una llamada por cliente.
           const all: Record<string, Obligation[]> = {}
-          for (const c of list) all[c.id] = await listObligations(c.id)
+          for (const c of list) all[c.id] = await listObligations(c.id, true)
           setPortfolio(all)
         }
       } catch (e) {
@@ -81,14 +81,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!companyId) return
     async function load(id: string) {
       try {
-        setObligations(await listObligations(id))
+        setObligations(await listObligations(id, isAdmin))
         setError(null)
       } catch (e) {
         setError((e as Error).message)
       }
     }
     load(companyId)
-  }, [companyId, version])
+  }, [companyId, version, isAdmin])
 
   function signInDemo(email: string, password: string): boolean {
     const found = demoAccounts.find((a) => a.email === email.trim().toLowerCase() && a.password === password)

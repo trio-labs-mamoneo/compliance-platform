@@ -1,7 +1,7 @@
 // Datos de ejemplo para trabajar el frontend sin backend (VITE_USE_MOCKS=true).
 // Simulan una gestoría que lleva cuatro empresas de sectores distintos. Las fechas son las que calcula
 // el motor real a 17/12/2026, con los plazos de fin de semana o festivo ya movidos al siguiente día hábil.
-import type { Company, Obligation, ObligationStatus, Periodicity, Scope, SectorAttribute } from './types'
+import type { Company, CustomObligationInput, Obligation, ObligationStatus, Periodicity, Repeat, Scope, SectorAttribute } from './types'
 import type { SessionUser } from '../auth/keycloak'
 
 export const DEMO_TODAY = '2026-12-17'
@@ -14,21 +14,25 @@ const CLINIC = '7c1e2d3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f'
 export const companies: Company[] = [
   {
     id: TALLER, taxId: 'B46000000', legalName: 'Talleres Hermanos Ruiz SL',
+    billing: { plan: 'PROFESIONAL', monthlyFee: 39, status: 'ACTIVE', clientSince: '2026-09-01' },
     profile: { legalForm: 'SL', sectorPack: 'TALLER-AUTOMOCION', cnae: '4520', regionCode: 'ES-VC', municipalityCode: '46250', employees: 5,
       attributes: { genera_residuos_peligrosos: true, tiene_extintores: true, local_alquilado: true } },
   },
   {
     id: REFORMAS, taxId: 'B28000000', legalName: 'Reformas Norte SL',
+    billing: { plan: 'PROFESIONAL', monthlyFee: 39, status: 'ACTIVE', clientSince: '2026-10-15' },
     profile: { legalForm: 'SL', sectorPack: 'REFORMAS-CONSTRUCCION', cnae: '4399', regionCode: 'ES-MD', municipalityCode: '28079', employees: 3,
       attributes: { subcontrata: true, genera_rcd: true, local_alquilado: false } },
   },
   {
     id: BAR, taxId: 'B41000000', legalName: 'Taberna El Patio SL',
+    billing: { plan: 'ESENCIAL', monthlyFee: 19, status: 'PAST_DUE', clientSince: '2026-11-03' },
     profile: { legalForm: 'SL', sectorPack: 'HOSTELERIA', cnae: '5630', regionCode: 'ES-AN', municipalityCode: '41091', employees: 4,
       attributes: { tiene_terraza: true, pone_musica: true, local_alquilado: true } },
   },
   {
     id: CLINIC, taxId: '12345678Z', legalName: 'Clínica Podológica Sur',
+    billing: { plan: 'COMPLETO', monthlyFee: 69, status: 'TRIAL', clientSince: '2026-12-10' },
     profile: { legalForm: 'AUTONOMO', sectorPack: 'SANIDAD-CLINICAS', cnae: '8690', regionCode: 'ES-AN', municipalityCode: '14021', employees: 2,
       attributes: { iva_exento: true, tiene_radiologia: true, genera_residuos_sanitarios: true, local_alquilado: true, profesionales_sanitarios: 2 } },
   },
@@ -205,3 +209,56 @@ export const sectorPacks = [
   { code: 'HOSTELERIA', name: 'Hostelería', version: '0.1.0', rules: 6, extendsCommon: true },
   { code: 'SANIDAD-CLINICAS', name: 'Clínicas sanitarias', version: '0.1.0', rules: 8, extendsCommon: true },
 ]
+
+// ---------- Obligaciones propias del cliente (en memoria, solo para la demo) ----------
+
+interface CustomEntry extends CustomObligationInput {
+  code: string
+}
+
+const customByCompany: Record<string, CustomEntry[]> = {
+  [TALLER]: [
+    { code: 'PROPIA_DEMO01', title: 'Revisión anual del compresor del taller', notes: 'Llamar a Compresores Levante', firstDate: '2027-02-10', repeat: 'YEARLY' },
+  ],
+}
+
+const MONTHS_BY_REPEAT: Record<Repeat, number> = { ONCE: 0, MONTHLY: 1, QUARTERLY: 3, YEARLY: 12 }
+const PERIODICITY_BY_REPEAT: Record<Repeat, Periodicity> = { ONCE: 'YEARLY', MONTHLY: 'MONTHLY', QUARTERLY: 'QUARTERLY', YEARLY: 'YEARLY' }
+
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+/** Fechas de una obligación propia en los próximos 12 meses, como las calcula el motor. */
+function datesOf(entry: CustomEntry): string[] {
+  const [y, m, d] = entry.firstDate.split('-').map(Number)
+  const step = MONTHS_BY_REPEAT[entry.repeat]
+  const end = new Date(2027, 11, 17)
+  const dates: string[] = []
+  for (let i = 0; i < 60; i++) {
+    const month = new Date(y, m - 1 + i * step, 1)
+    const day = new Date(month.getFullYear(), month.getMonth(), Math.min(d, new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()))
+    if (day > end || (step === 0 && i > 0)) break
+    if (iso(day) >= DEMO_TODAY) dates.push(iso(day))
+  }
+  return dates
+}
+
+function customObligations(companyId: string): Obligation[] {
+  return (customByCompany[companyId] ?? []).flatMap((entry) => datesOf(entry).map((due) => ({
+    companyId, ruleCode: entry.code, title: entry.title, authority: 'PROPIA', scope: 'INTERNAL' as Scope,
+    periodicity: PERIODICITY_BY_REPEAT[entry.repeat], periodKey: due, windowFrom: null, dueDate: due,
+    status: 'PENDING' as ObligationStatus, legalRef: null, custom: true, notes: entry.notes || null,
+  })))
+}
+
+export function obligationsFor(companyId: string): Obligation[] {
+  return [...(obligationsByCompany[companyId] ?? []), ...customObligations(companyId)]
+}
+
+export function addCustom(companyId: string, input: CustomObligationInput): void {
+  const code = 'PROPIA_' + Math.random().toString(16).slice(2, 10).toUpperCase()
+  customByCompany[companyId] = [...(customByCompany[companyId] ?? []), { ...input, code }]
+}
+
+export function removeCustom(companyId: string, code: string): void {
+  customByCompany[companyId] = (customByCompany[companyId] ?? []).filter((e) => e.code !== code)
+}

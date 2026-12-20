@@ -23,6 +23,9 @@ export const canEditCompany = (u: SessionUser | null) =>
   !!u && (u.roles.includes('tenant-admin') || u.roles.includes('platform-admin'))
 
 /** Login obligatorio contra Keycloak. Devuelve el usuario cuando Keycloak redirige de vuelta. */
+/** Obligaciones propias: las añade o quita la administradora de la empresa (el tenant sale de su token). */
+export const canManageOwnObligations = (u: SessionUser | null) => !!u?.roles.includes('tenant-admin')
+
 export async function keycloakLogin(): Promise<SessionUser> {
   await keycloak.init({ onLoad: 'login-required', pkceMethod: 'S256', checkLoginIframe: false })
   const token = keycloak.tokenParsed ?? {}

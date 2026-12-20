@@ -1,6 +1,7 @@
 // Panel: responde a "¿qué tengo que hacer y para cuándo?" sin que el usuario tenga que buscar.
 import { Link } from 'react-router-dom'
 import type { Obligation } from '../api/types'
+import { AddToCalendar } from '../components/AddToCalendar'
 import { ObligationRow } from '../components/ObligationRow'
 import { daysUntil, fmt, isExpiry, isOngoing, today } from '../lib/format'
 import { useApp } from '../state/AppContext'
@@ -51,6 +52,7 @@ export function Dashboard() {
             <h2>Próximos plazos</h2>
             <Link to="/calendario">Ver el año completo</Link>
           </div>
+          <AddToCalendar />
           <MonthGroups items={agenda} />
         </section>
 

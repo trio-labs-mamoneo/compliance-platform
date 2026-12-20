@@ -1,6 +1,7 @@
 // Todas las obligaciones de la empresa, filtrables por tipo y ámbito.
 import { useState } from 'react'
 import type { Obligation, Scope } from '../api/types'
+import { AddToCalendar } from '../components/AddToCalendar'
 import { ObligationRow } from '../components/ObligationRow'
 import { isDated, isExpiry, isOngoing, SCOPE_LABEL } from '../lib/format'
 import { useApp } from '../state/AppContext'
@@ -28,7 +29,8 @@ export function ObligationsPage() {
     <div className="page">
       <header className="page__head">
         <h1>Obligaciones</h1>
-        <p>Todo lo que la normativa pide a tu empresa según su actividad, su plantilla y su municipio.</p>
+        <p>Todo lo que la normativa pide a tu empresa según su actividad, su plantilla y su municipio, y lo que hayas añadido tú.</p>
+        <AddToCalendar />
       </header>
 
       <div className="toolbar">

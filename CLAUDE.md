@@ -84,6 +84,11 @@ Antes, en el entorno de origen (sin Maven Central), se verificó:
 - Los esquemas SQL y las migraciones V1, V2 y demo se han ejecutado en PostgreSQL 16, incluida la restricción `EXCLUDE` y el upsert de reglas.
 - El frontend compila (`npm run build`) y se ha revisado con capturas en escritorio y en móvil.
 
+## Hecho el 20/12/2026
+- Administración: tarifa de prueba por cliente (tabla `tenant`: plan, cuota, estado de pago, cliente desde; migración V2 y demo V1001), ficha del cliente (`/admin/clientes/:id`) y calendario de todos los clientes (`/admin/calendario`). Endpoints `/admin/companies/**` y `/admin/companies/{id}/obligations`.
+- Obligaciones propias del cliente: "Añadir al calendario" (qué, cuándo, si se repite, notas) → `POST/DELETE /companies/{id}/obligations/custom`, solo `tenant-admin`. Se guardan como reglas con `tenant_id` (migración V3: `rule.notes`) y no se mueven a día hábil.
+- Benchmark de producto en `docs/producto/benchmark.md`.
+
 ## Pendiente (en orden)
 1. `mvn verify` y corregir lo que falle (el código compila, pero los tests no se han ejecutado nunca).
 2. Tests de integración con Testcontainers: `JdbcRuleCatalog` (importar packs dos veces sin duplicar) y `CompanyPersistenceAdapter`.
