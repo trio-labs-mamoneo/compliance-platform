@@ -25,7 +25,7 @@ public final class ObligationEvaluator {
         Stream<Obligation> applicable = versions.stream()
                 .filter(version -> version.condition().test(facts))
                 .flatMap(version -> version.occurrences(range)
-                        .map(occurrence -> shiftToWorkingDay(occurrence, calendar))
+                        .map(occurrence -> version.rule().isCustom() ? occurrence : shiftToWorkingDay(occurrence, calendar))
                         .map(occurrence -> Obligation.of(company.id(), version, occurrence)));
 
         Stream<Obligation> gaps = packs.stream()
@@ -35,6 +35,7 @@ public final class ObligationEvaluator {
         return Stream.concat(applicable, gaps).sorted(BY_DUE_DATE).toList();
     }
 
+    /** Los plazos legales pasan al siguiente día hábil; los del propio cliente se quedan en la fecha que eligió. */
     private static Occurrence shiftToWorkingDay(Occurrence occurrence, WorkingDayCalendar calendar) {
         return occurrence.isDated()
                 ? occurrence.withDueDate(calendar.nextWorkingDay(occurrence.dueDate()))

@@ -31,14 +31,13 @@ class JdbcRuleCatalog implements RuleCatalog {
             from sector_pack p where p.code = :code""";
 
     private static final String ACTIVE_VERSIONS = """
-            select r.code, r.pack_code, r.scope, r.authority, r.title, r.tenant_id,
+            select r.code, r.pack_code, r.scope, r.authority, r.title, r.tenant_id, r.notes,
                    v.id, lower(v.validity) as valid_from, upper(v.validity) as valid_to,
                    v.periodicity, v.condition::text as condition, v.schedule::text as schedule, v.legal_ref
             from rule r
             join rule_version v on v.rule_id = r.id
             left join tenant_rule_override o on o.rule_id = r.id and o.tenant_id = :tenant
-            where r.pack_code in (:packs)
-              and (r.tenant_id is null or r.tenant_id = :tenant)
+            where ((r.tenant_id is null and r.pack_code in (:packs)) or r.tenant_id = :tenant)
               and v.validity && daterange(cast(:from as date), cast(:to as date), '[]')
               and coalesce(o.enabled, true)""";
 
@@ -50,10 +49,10 @@ class JdbcRuleCatalog implements RuleCatalog {
                 attribute_schema = excluded.attribute_schema, imported_at = now()""";
 
     private static final String UPSERT_RULE = """
-            insert into rule(code, pack_code, tenant_id, scope, authority, title)
-            values (:code, :pack, :tenant, :scope, :authority, :title)
+            insert into rule(code, pack_code, tenant_id, scope, authority, title, notes)
+            values (:code, :pack, :tenant, :scope, :authority, :title, :notes)
             on conflict (code, tenant_id) do update set pack_code = excluded.pack_code, scope = excluded.scope,
-                authority = excluded.authority, title = excluded.title
+                authority = excluded.authority, title = excluded.title, notes = excluded.notes
             returning id""";
 
     /** Una versión con la misma fecha de inicio se actualiza; nunca se borra (el histórico es la prueba legal). */
@@ -106,6 +105,19 @@ class JdbcRuleCatalog implements RuleCatalog {
         versions.forEach(this::saveVersion);
     }
 
+    @Override
+    public void saveCustomRule(RuleVersion version) {
+        saveVersion(version);
+    }
+
+    @Override
+    public boolean deleteCustomRule(TenantId tenantId, String ruleCode) {
+        return jdbc.sql("delete from rule where code = :code and tenant_id = :tenant")
+                .param("code", ruleCode)
+                .param("tenant", tenantId.value())
+                .update() > 0;
+    }
+
     private void saveVersion(RuleVersion version) {
         Rule rule = version.rule();
         long ruleId = jdbc.sql(UPSERT_RULE)
@@ -115,6 +127,7 @@ class JdbcRuleCatalog implements RuleCatalog {
                 .param("scope", rule.scope().name())
                 .param("authority", rule.authority())
                 .param("title", rule.title())
+                .param("notes", rule.notes())
                 .query(Long.class).single();
 
         // HashMap porque validTo y legalRef pueden ser null (Map.of no admite nulls).
@@ -147,7 +160,7 @@ class JdbcRuleCatalog implements RuleCatalog {
         String tenant = rs.getString("tenant_id");
         Rule rule = new Rule(rs.getString("code"), rs.getString("pack_code"),
                 Rule.Scope.valueOf(rs.getString("scope")), rs.getString("authority"), rs.getString("title"),
-                tenant == null ? null : TenantId.of(tenant));
+                tenant == null ? null : TenantId.of(tenant), rs.getString("notes"));
         return new RuleVersion(
                 rs.getLong("id"),
                 rule,
