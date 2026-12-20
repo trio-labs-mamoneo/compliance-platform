@@ -24,6 +24,22 @@ const ROLE_LABEL: Record<string, string> = {
   'partner-professional': 'Profesional asociado',
 }
 
+/** Iniciales para el avatar: "Lucía Ruiz" → "LR". */
+const initials = (name: string) =>
+  name.split(' ').filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join('')
+
+// Iconos en línea (trazo de 1,75 px) para no añadir una librería solo por dos dibujos.
+const BackIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M15 18l-6-6 6-6" />
+  </svg>
+)
+const LogoutIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5" /><path d="M21 12H9" />
+  </svg>
+)
+
 function Links({ links }: { links: { to: string; label: string }[] }) {
   return (
     <nav className="nav">
@@ -64,14 +80,27 @@ export function Sidebar() {
           <p className="nav-group__label">{isAdmin ? 'Cliente abierto' : 'Tu empresa'}</p>
           <p className="company-name">{company.legalName}</p>
           <Links links={CLIENT_LINKS} />
-          {isAdmin && <button className="link-button" onClick={closeClient}>Cerrar este cliente</button>}
+          {isAdmin && (
+            <button className="btn btn--back" onClick={closeClient}>
+              <BackIcon />
+              Volver a clientes
+            </button>
+          )}
         </div>
       )}
 
       <div className="sidebar__user">
-        <p className="sidebar__name">{user?.name}</p>
-        <p className="sidebar__email">{user?.roles.map((r) => ROLE_LABEL[r] ?? r).join(', ')}</p>
-        <button className="link-button" onClick={signOut}>Cerrar sesión</button>
+        <div className="user">
+          <span className="user__avatar" aria-hidden="true">{initials(user?.name ?? '')}</span>
+          <span className="user__text">
+            <span className="user__name">{user?.name}</span>
+            <span className="user__role">{user?.roles.map((r) => ROLE_LABEL[r] ?? r).join(', ')}</span>
+          </span>
+        </div>
+        <button className="btn btn--logout" onClick={signOut}>
+          <LogoutIcon />
+          Cerrar sesión
+        </button>
       </div>
     </aside>
   )
