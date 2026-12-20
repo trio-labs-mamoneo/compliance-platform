@@ -29,11 +29,11 @@ cd frontend && npm install && npm run dev
 Se abre en http://localhost:5173.
 
 ### Opción 2 · La aplicación completa (backend, Keycloak y base de datos)
-Necesitas **Docker Desktop** arrancado. En Windows, doble clic en `lanzar-todo.cmd`. O a mano:
+Necesitas **Docker Desktop** o **Podman** arrancado. En Windows, doble clic en `lanzar-todo.cmd` (usa Docker y, si no lo encuentra, Podman). O a mano:
 ```bash
 docker compose -f infra/docker-compose.yml --profile app up -d --build
 ```
-La primera vez tarda varios minutos, porque descarga las imágenes y compila los servicios. Después:
+Con Podman es el mismo comando cambiando `docker` por `podman` (`podman machine start` antes, en Windows). La primera vez tarda varios minutos, porque descarga las imágenes y compila los servicios. Después:
 - App: http://localhost:5173 (el login lo hace Keycloak).
 - Keycloak: http://localhost:8180 (admin/admin).
 - Para pararla: `docker compose -f infra/docker-compose.yml --profile app down`.

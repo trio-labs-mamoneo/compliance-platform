@@ -1,5 +1,5 @@
 # Frontend compilado y servido con nginx, que además reenvía /api al gateway.
-FROM node:22-alpine AS build
+FROM docker.io/library/node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -9,6 +9,6 @@ ARG VITE_USE_MOCKS=false
 ENV VITE_USE_MOCKS=${VITE_USE_MOCKS}
 RUN npm run build
 
-FROM nginx:1.27-alpine
+FROM docker.io/library/nginx:1.27-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
