@@ -19,27 +19,42 @@ frontend/                    React + Vite + TypeScript (funciona con datos de ej
 infra/                       docker-compose (Postgres + Keycloak), realm, init de bases de datos
 ```
 
-## Arrancar en local
-Necesitas Java 21, Maven, Docker y Node 22.
+## Lanzar en local
 
+### Opción 1 · Solo la web, con datos de ejemplo (1 minuto)
+Necesitas **Node.js 22**. En Windows, doble clic en `lanzar-demo.cmd`. O a mano:
 ```bash
-# 1. Infraestructura
-docker compose -f infra/docker-compose.yml up -d
+cd frontend && npm install && npm run dev
+```
+Se abre en http://localhost:5173.
 
-# 2. Backend (cada servicio en una terminal)
+### Opción 2 · La aplicación completa (backend, Keycloak y base de datos)
+Necesitas **Docker Desktop** arrancado. En Windows, doble clic en `lanzar-todo.cmd`. O a mano:
+```bash
+docker compose -f infra/docker-compose.yml --profile app up -d --build
+```
+La primera vez tarda varios minutos, porque descarga las imágenes y compila los servicios. Después:
+- App: http://localhost:5173 (el login lo hace Keycloak).
+- Keycloak: http://localhost:8180 (admin/admin).
+- Para pararla: `docker compose -f infra/docker-compose.yml --profile app down`.
+
+### Usuarios (contraseña `demo` en los dos modos)
+| Usuario | Rol | Qué ve |
+|---|---|---|
+| `lucia@tallerruiz.test` | Administradora de su empresa | Su empresa; puede editar los datos |
+| `pablo@tallerruiz.test` | Empleado | Su empresa, en solo lectura |
+| `admin@aldia.test` | Administración de Aldía | Todos los clientes y los sectores |
+
+### Desarrollo (Java 21 y Maven)
+```bash
+docker compose -f infra/docker-compose.yml up -d          # solo Postgres + Keycloak
 mvn -q install -DskipTests
 mvn -pl services/company-service spring-boot:run -Dspring-boot.run.profiles=demo
 mvn -pl services/compliance-service spring-boot:run
 mvn -pl services/gateway spring-boot:run
-
-# 3. Frontend
-cd frontend && cp .env.example .env && npm install && npm run dev
+cd frontend && echo VITE_USE_MOCKS=false > .env && npm run dev
 ```
-
-- Frontend: http://localhost:5173. Con `VITE_USE_MOCKS=true` no necesita backend.
-- Keycloak: http://localhost:8180 (admin/admin).
-- Usuarios de prueba (contraseña `demo`): `lucia@tallerruiz.test` (administra su empresa), `pablo@tallerruiz.test` (solo consulta), `admin@aldia.test` (administración de Aldía).
-- Swagger de cada servicio: `http://localhost:808{1,2}/swagger-ui.html`
+Cada servicio en su propia terminal. Swagger: `http://localhost:808{1,2}/swagger-ui.html`.
 
 ## Añadir un sector
 1. Copia `sector-packs/hosteleria.yaml` y cambia el código, los atributos y las reglas.

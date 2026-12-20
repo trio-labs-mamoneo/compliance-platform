@@ -84,7 +84,7 @@ Escrito sin poder compilar Java (Maven Central bloqueado en el entorno de origen
 ## Pendiente (en orden)
 1. `mvn verify` y corregir lo que falle (es lo primero: nada de Spring se ha compilado aún).
 2. Tests de integración con Testcontainers: `JdbcRuleCatalog` (importar packs dos veces sin duplicar) y `CompanyPersistenceAdapter`.
-3. `docker compose up` + los 3 servicios + frontend con `VITE_USE_MOCKS=false`, de extremo a extremo con Keycloak.
+3. Probar `lanzar-todo.cmd` de extremo a extremo con Keycloak y corregir lo que falle (los Dockerfiles y el perfil `app` no se han podido ejecutar en el entorno de origen).
 4. Vista de administración de punta a punta: compliance-service debe aceptar a `platform-admin` sin claim `tenant_id` (hoy `CurrentTenant.get()` falla) y leer la empresa vía `/admin/companies/{id}`. Añadir también un endpoint de resumen por cliente para la cartera (hoy el frontend hace una llamada por empresa).
 5. Endpoint `GET /sector-packs/{code}/attributes` (el frontend lo simula en `api/client.ts`) y validar `company.attributes` contra ese esquema.
 6. **tenant-service (backoffice)** para `platform-admin`: alta de tenants (empresa, gestoría o colegio y dedicado), plan, packs activos, feature flags y branding en JSONB; crea el grupo en Keycloak. Mueve aquí la tabla `tenant` de company-service. Panel de gestión de todos los clientes en el frontend (ruta `/admin`, solo para el rol `platform-admin`).
@@ -103,8 +103,8 @@ Escrito sin poder compilar Java (Maven Central bloqueado en el entorno de origen
 - Textos en español, en segunda persona y orientados a la acción ("Añadir fechas de caducidad", no "Enviar").
 
 ## Cómo arrancar
-```
-docker compose -f infra/docker-compose.yml up -d   # postgres + keycloak
-mvn -q verify
-```
+Ver README ("Lanzar en local"). En resumen:
+- `lanzar-demo.cmd` o `cd frontend && npm run dev`: solo la web, con datos de ejemplo.
+- `lanzar-todo.cmd` o `docker compose -f infra/docker-compose.yml --profile app up -d --build`: todo en Docker (los servicios se compilan dentro, con `infra/docker/service.Dockerfile`). En Docker los servicios validan el JWT con `jwk-set-uri` interno (keycloak:8080) y el emisor `http://localhost:8180`, gracias a `KC_HOSTNAME`.
+- Desarrollo: `docker compose ... up -d` (solo Postgres + Keycloak) y los servicios con Maven.
 Keycloak: http://localhost:8180 (admin/admin). Usuarios de prueba: ver la sección Seguridad.

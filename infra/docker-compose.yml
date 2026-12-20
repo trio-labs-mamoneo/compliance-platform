@@ -1,5 +1,6 @@
-# Infraestructura local: PostgreSQL (una base de datos por servicio) y Keycloak con el realm importado.
-# Los microservicios se arrancan con Maven (ver README). Uso:  docker compose -f infra/docker-compose.yml up -d
+# Aplicación completa en local.
+#   Solo infraestructura (para desarrollar con Maven):  docker compose -f infra/docker-compose.yml up -d
+#   Todo, con la app en http://localhost:5173:           docker compose -f infra/docker-compose.yml --profile app up -d --build
 services:
   postgres:
     image: postgres:16-alpine
@@ -26,6 +27,9 @@ services:
       KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak_db
       KC_DB_USERNAME: keycloak
       KC_DB_PASSWORD: keycloak
+      # Los tokens dicen siempre "localhost:8180", tanto si los pide el navegador como un servicio de Docker.
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
     ports:
       - "8180:8080"
     volumes:
@@ -33,6 +37,58 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+
+  # ---------- Aplicación (perfil "app") ----------
+  # Dentro de Docker los servicios descargan las claves de Keycloak por la red interna (keycloak:8080)
+  # y comprueban que el token lo emitió http://localhost:8180, que es la dirección que ve el navegador.
+  company-service:
+    profiles: [app]
+    build: { context: .., dockerfile: infra/docker/service.Dockerfile, args: { MODULE: services/company-service } }
+    environment: &service-env
+      SPRING_PROFILES_ACTIVE: demo
+      DB_URL: jdbc:postgresql://postgres:5432/company_db
+      DB_USER: company
+      DB_PASSWORD: company
+      KEYCLOAK_ISSUER: http://localhost:8180/realms/compliance
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/compliance/protocol/openid-connect/certs
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  compliance-service:
+    profiles: [app]
+    build: { context: .., dockerfile: infra/docker/service.Dockerfile, args: { MODULE: services/compliance-service } }
+    environment:
+      <<: *service-env
+      SPRING_PROFILES_ACTIVE: default
+      DB_URL: jdbc:postgresql://postgres:5432/compliance_db
+      DB_USER: compliance
+      DB_PASSWORD: compliance
+      COMPANY_SERVICE_URL: http://company-service:8081
+      SECTOR_PACKS_LOCATION: file:/sector-packs/*.yaml
+    volumes:
+      - ../sector-packs:/sector-packs:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  gateway:
+    profiles: [app]
+    build: { context: .., dockerfile: infra/docker/service.Dockerfile, args: { MODULE: services/gateway } }
+    environment:
+      KEYCLOAK_ISSUER: http://localhost:8180/realms/compliance
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/compliance/protocol/openid-connect/certs
+      COMPANY_SERVICE_URL: http://company-service:8081
+      COMPLIANCE_SERVICE_URL: http://compliance-service:8082
+      FRONTEND_ORIGINS: http://localhost:5173
+    depends_on: [company-service, compliance-service]
+
+  frontend:
+    profiles: [app]
+    build: { context: ../frontend, args: { VITE_USE_MOCKS: "false" } }
+    ports:
+      - "5173:80"
+    depends_on: [gateway, keycloak]
 
 volumes:
   pgdata:
