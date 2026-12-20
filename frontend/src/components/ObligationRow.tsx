@@ -3,7 +3,7 @@ import { removeCustomObligation } from '../api/client'
 import type { Obligation } from '../api/types'
 import { canManageOwnObligations } from '../auth/keycloak'
 import { useApp } from '../state/AppContext'
-import { authorityLabel, dueLabel, periodLabel } from '../lib/format'
+import { authorityLabel, dueLabel, ownLabel, periodLabel } from '../lib/format'
 import { DateLeaf } from './DateLeaf'
 import { Stamp } from './Stamp'
 
@@ -17,7 +17,7 @@ export function ObligationRow({ o, compact = false }: { o: Obligation; compact?:
       <div className="row__body">
         <p className="row__title">{o.title}</p>
         <p className="row__meta">
-          {o.custom ? <span className="tag-own">Añadida por ti</span> : <span>{authorityLabel(o.authority)}</span>}
+          {o.custom ? <span className="tag-own">{ownLabel(o)}</span> : <span>{authorityLabel(o.authority)}</span>}
           {period && !compact && <span>{period}</span>}
           {o.notes && !compact && <span className="row__notes">{o.notes}</span>}
         </p>

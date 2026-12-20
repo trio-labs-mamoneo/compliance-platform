@@ -34,6 +34,8 @@ services:
       - "8180:8080"
     volumes:
       - ./keycloak:/opt/keycloak/data/import:ro
+      # Tema de login de Aldía (realm "compliance" → loginTheme "aldia"). En modo dev no se cachea: basta recargar.
+      - ./keycloak-themes/aldia:/opt/keycloak/themes/aldia:ro
     depends_on:
       postgres:
         condition: service_healthy

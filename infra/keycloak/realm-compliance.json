@@ -1,5 +1,6 @@
 {
   "realm": "compliance",
+  "loginTheme": "aldia",
   "displayName": "Aldía",
   "enabled": true,
   "sslRequired": "external",

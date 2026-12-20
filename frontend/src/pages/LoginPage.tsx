@@ -1,6 +1,7 @@
 // Inicio de sesión de la demo. Con backend real no se usa: el login lo muestra Keycloak.
 import { useState, type FormEvent } from 'react'
 import { demoAccounts } from '../api/mocks'
+import { Logo } from '../components/Logo'
 import { useApp } from '../state/AppContext'
 
 export function LoginPage() {
@@ -17,29 +18,39 @@ export function LoginPage() {
   return (
     <div className="login">
       <section className="login__brand">
-        <div className="brand brand--light">
-          <img src="/favicon.svg" alt="" width={30} height={30} />
+        <div className="brand">
+          <Logo size={34} />
           <span>Aldía</span>
         </div>
-        <p className="login__claim">Las obligaciones de tu empresa con la Administración, al día.</p>
-        <span className="stamp stamp--light" aria-hidden="true">
-          <span className="stamp__word">Al día</span>
-          <span className="stamp__date">siempre</span>
-        </span>
+        <div className="login__leaf" aria-hidden="true">
+          <div className="bigleaf">
+            <div className="bigleaf__weekday">MIÉRCOLES</div>
+            <div className="perforation" />
+            <div className="bigleaf__day">20</div>
+            <div className="bigleaf__month">enero de 2027</div>
+            <div className="bigleaf__what">Retenciones del 4.º trimestre<br /><span>Modelo 111 · Agencia Tributaria</span></div>
+          </div>
+          <div className="login__stamp"><b>PREPARADO</b><small>13 días antes</small></div>
+        </div>
+        <div>
+          <p className="login__claim">Tus plazos, antes de que lleguen.</p>
+          <p className="login__lead">Impuestos, licencias y caducidades de tu empresa en un solo calendario. Nada se presenta sin tu aprobación.</p>
+        </div>
       </section>
 
       <section className="login__panel">
-        <form className="form login__form" onSubmit={submit}>
-          <h1>Entrar</h1>
-          <label>
-            <span>Email</span>
+        <form className="login__form" onSubmit={submit}>
+          <h1>Entra en tu cuenta</h1>
+          <p>Con el correo con el que te dimos de alta.</p>
+          <label className="field">
+            <span>Correo electrónico</span>
             <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </label>
-          <label>
+          <label className="field">
             <span>Contraseña</span>
             <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
           </label>
-          {failed && <p className="login__error" role="alert">El email o la contraseña no son correctos. En la demo, la contraseña es «demo».</p>}
+          {failed && <p className="login__error" role="alert">El correo o la contraseña no son correctos. En la demo, la contraseña es «demo».</p>}
           <button className="button" type="submit">Entrar</button>
         </form>
 

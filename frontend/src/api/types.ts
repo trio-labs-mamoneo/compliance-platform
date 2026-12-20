@@ -31,6 +31,8 @@ export interface CustomObligationInput {
   notes: string
   firstDate: string
   repeat: Repeat
+  /** Documento que caduca: sale en "Documentos y caducidades". */
+  document?: boolean
 }
 
 export interface CompanyProfile {

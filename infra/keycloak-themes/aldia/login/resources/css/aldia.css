@@ -1,0 +1,78 @@
+/* Login de Aldía en Keycloak. Mismo diseño que la app (frontend/src/index.css): lateral de tinta violeta,
+   hoja de taco con sello y formulario sobre papel frío. Las fuentes van dentro del tema para no depender de internet. */
+
+@font-face { font-family: 'Bricolage Grotesque'; font-weight: 200 800; font-display: swap; src: url(../fonts/bricolage-grotesque-latin-wght-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Public Sans'; font-weight: 100 900; font-display: swap; src: url(../fonts/public-sans-latin-wght-normal.woff2) format('woff2'); }
+
+:root {
+  --paper: #eef1f4; --ink: #17202b; --ink-soft: #4a5563; --ink-faint: #5a6472; --rule: #d5dae0;
+  --night: #1c1838; --lilac: #a99bf0; --violet: #4e3aa8; --red: #b42318;
+  --display: 'Bricolage Grotesque', 'Public Sans', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: 'Public Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.5; color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; }
+h1, p { margin: 0; }
+a { color: var(--violet); text-underline-offset: 3px; }
+a:hover { color: #2e2170; }
+:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+
+.login { display: flex; flex-wrap: wrap; min-height: 100vh; }
+.login__brand { flex: 0 1 460px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 48px; padding: 48px 56px; background: var(--night); color: #f2f0fa; overflow: hidden; }
+.brand { display: flex; align-items: center; gap: 12px; font-family: var(--display); font-weight: 800; font-size: 1.625rem; letter-spacing: -0.02em; color: #fff; }
+.login__claim { margin-bottom: 14px; font-family: var(--display); font-size: 2.75rem; line-height: 1; font-weight: 800; letter-spacing: -0.035em; }
+.login__lead { max-width: 30ch; color: #c9c3e6; }
+
+.login__leaf { position: relative; width: 184px; }
+.bigleaf { border-radius: 10px; overflow: hidden; background: #f7f6fc; color: var(--ink); box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35); transform: rotate(-3deg); }
+.bigleaf__weekday { padding: 8px 0; text-align: center; background: var(--violet); color: #fff; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; }
+.perforation { height: 10px; background-image: radial-gradient(circle at 7px 5px, var(--night) 3.2px, transparent 3.6px); background-size: 14px 10px; }
+.bigleaf__day { padding: 6px 0 4px; text-align: center; font-family: var(--display); font-size: 5.25rem; font-weight: 800; line-height: 1; letter-spacing: -0.05em; }
+.bigleaf__month { text-align: center; font-size: 0.8125rem; font-weight: 600; color: var(--ink-faint); }
+.bigleaf__what { margin: 14px 16px 18px; padding-top: 12px; border-top: 1px dashed #c9ced6; font-size: 0.8125rem; line-height: 1.4; }
+.bigleaf__what span { color: var(--ink-faint); }
+.login__stamp { position: absolute; left: 196px; top: 48px; display: grid; justify-items: center; padding: 6px 12px 7px; border: 3px solid var(--lilac); border-radius: 6px; color: var(--lilac); background: rgba(28, 24, 56, 0.55); transform: rotate(-11deg); line-height: 1.1; animation: stamp-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.4s backwards; }
+.login__stamp b { font-size: 1.0625rem; letter-spacing: 0.12em; }
+.login__stamp small { font-size: 0.6875rem; font-weight: 600; }
+@keyframes stamp-in { from { transform: rotate(-14deg) scale(1.35); opacity: 0; } }
+
+.login__panel { flex: 1 1 560px; min-width: 0; display: grid; place-items: center; padding: 48px 32px; }
+.login__form { width: 100%; max-width: 480px; display: grid; gap: 22px; }
+.login__form h1 { font-family: var(--display); font-size: 2.625rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1.05; }
+.login__sub { color: var(--ink-soft); margin-top: -12px; }
+.form { display: grid; gap: 22px; }
+.field { display: grid; gap: 8px; font-weight: 600; font-size: 0.9375rem; }
+.field__row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.field__row a { font-weight: 500; font-size: 0.8125rem; }
+
+/* Campos y botones, también los de las demás páginas del tema base (recuperar contraseña, cambiarla…). */
+.login__form input[type='text'], .login__form input[type='email'], .login__form input[type='password'] {
+  width: 100%; height: 56px; padding: 0 16px; border: 1.5px solid #c9ced6; border-radius: 8px; background: #fff;
+  font: inherit; font-weight: 400; font-size: 1rem; color: var(--ink);
+}
+.login__form input:focus { outline: 2px solid var(--violet); outline-offset: 1px; border-color: var(--violet); }
+.login__form input[aria-invalid='true'] { border-color: var(--red); }
+.login__form .button, .login__form button[type='submit'], .login__form input[type='submit'] {
+  width: 100%; height: 56px; border: 0; border-radius: 8px; background: var(--violet); color: #fff;
+  font: inherit; font-weight: 700; font-size: 1.0625rem; cursor: pointer;
+}
+.login__form .button:hover, .login__form button[type='submit']:hover, .login__form input[type='submit']:hover { background: #3b2b8c; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 0.9375rem; color: var(--ink-soft); }
+.check input { width: 18px; height: 18px; margin: 0; accent-color: var(--violet); }
+.field__error { color: var(--red); font-size: 0.875rem; font-weight: 600; margin-top: -10px; }
+.alert { padding: 12px 14px; border-radius: 8px; font-size: 0.9375rem; background: #fff; border: 1px solid var(--rule); }
+.alert--error { border-color: #f1b8b2; background: #fdf0ee; color: #8f1d14; }
+.alert--success { border-color: #b7dcc3; background: #eef7f1; color: #1f6b3e; }
+.alert--warning { border-color: #f0d1a8; background: #fdf4e8; color: #8a4306; }
+.login__note, .login__info { padding-top: 18px; border-top: 1px solid var(--rule); color: var(--ink-faint); font-size: 0.8125rem; }
+
+@media (max-width: 760px) {
+  .login__brand { flex-basis: 100%; padding: 28px 24px 32px; gap: 24px; border-radius: 0 0 24px 24px; }
+  .login__leaf { display: none; }
+  .login__claim { font-size: 2rem; }
+  .login__panel { padding: 32px 24px; }
+  .login__form h1 { font-size: 2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login__stamp { animation: none; }
+}

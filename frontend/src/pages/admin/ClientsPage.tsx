@@ -28,12 +28,25 @@ export function summarize(company: Company, obligations: Obligation[]): Summary 
   }
 }
 
+/** Colores de los distintivos de cliente: tonos suaves con texto oscuro del mismo color. */
+const BADGE = [
+  { background: '#e4e0f6', color: '#3b2b8c' },
+  { background: '#dce8f2', color: '#1e4e79' },
+  { background: '#fbe9d6', color: '#8a4306' },
+  { background: '#ddefe3', color: '#1f6b3e' },
+]
+
+/** "Talleres Hermanos Ruiz SL" → "TH". */
+const initials = (name: string) =>
+  name.replace(/\b(SL|SA|SLU|CB)\b/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('')
+
 export function ClientsPage() {
   const { companies, portfolio } = useApp()
   const summaries = companies.map((c) => summarize(c, portfolio[c.id] ?? []))
   const needAttention = summaries.filter((s) => s.overdue > 0 || s.gaps > 0).length
   const sectors = new Set(companies.map((c) => c.profile.sectorPack)).size
   const revenue = monthlyRevenue(companies.map((c) => c.billing))
+  const overdueTotal = summaries.reduce((n, s) => n + s.overdue, 0)
   const trials = companies.filter((c) => c.billing?.status === 'TRIAL').length
 
   return (
@@ -45,18 +58,31 @@ export function ClientsPage() {
         </h1>
       </header>
 
-      <ul className="facts facts--inline" aria-label="Ingresos de prueba">
-        <li><span className="facts__n">{money(revenue)}</span> al mes de clientes que pagan</li>
-        <li><span className="facts__n">{trials}</span> {trials === 1 ? 'cliente en prueba' : 'clientes en prueba'}</li>
-        <li className="facts__note">Tarifas de prueba: no son precios definitivos.</li>
-      </ul>
+      <section className="cards" aria-label="Resumen">
+        <div className="card card--night">
+          <span className="card__label">Ingresos al mes</span>
+          <span className="card__n">{money(revenue)}</span>
+          <span className="card__note">De los clientes que pagan. Tarifas de prueba, no definitivas.</span>
+        </div>
+        <div className="card">
+          <span className="card__label">En prueba</span>
+          <span className="card__n">{trials}</span>
+          <span className="card__note">{trials === 1 ? 'cliente' : 'clientes'} sin pagar todavía</span>
+        </div>
+        <div className="card">
+          <span className="card__label">Plazos de clientes en 30 días</span>
+          <span className="card__n">{summaries.reduce((n, s) => n + s.soon, 0)}</span>
+          <span className="card__note">{overdueTotal === 0 ? 'Ninguno vencido' : overdueTotal === 1 ? '1 vencido sin presentar' : `${overdueTotal} vencidos sin presentar`}</span>
+        </div>
+      </section>
 
       <ul className="portfolio">
-        {summaries.map((s) => {
+        {summaries.map((s, i) => {
           const bill = s.company.billing
           return (
             <li key={s.company.id}>
               <Link className="portfolio__row" to={`/admin/clientes/${s.company.id}`}>
+                <span className="badge" style={BADGE[i % BADGE.length]} aria-hidden="true">{initials(s.company.legalName)}</span>
                 <span className="portfolio__who">
                   <span className="portfolio__name">{s.company.legalName}</span>
                   <span className="portfolio__sector">{sectorLabel(s.company.profile.sectorPack)}</span>

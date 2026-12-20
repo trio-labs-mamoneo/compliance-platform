@@ -88,6 +88,8 @@ Antes, en el entorno de origen (sin Maven Central), se verificó:
 - Administración: tarifa de prueba por cliente (tabla `tenant`: plan, cuota, estado de pago, cliente desde; migración V2 y demo V1001), ficha del cliente (`/admin/clientes/:id`) y calendario de todos los clientes (`/admin/calendario`). Endpoints `/admin/companies/**` y `/admin/companies/{id}/obligations`.
 - Obligaciones propias del cliente: "Añadir al calendario" (qué, cuándo, si se repite, notas) → `POST/DELETE /companies/{id}/obligations/custom`, solo `tenant-admin`. Se guardan como reglas con `tenant_id` (migración V3: `rule.notes`) y no se mueven a día hábil.
 - Benchmark de producto en `docs/producto/benchmark.md`.
+- Documentos que caducan añadidos libremente por el cliente ("Añadir documento"): `POST /companies/{id}/obligations/custom` con `document: true` → regla propia con autoridad `DOCUMENTO`; salen en "Documentos y caducidades" y en el calendario.
+- Rediseño visual y tema de login de Keycloak (ver Frontend).
 
 ## Pendiente (en orden)
 1. `mvn verify` y corregir lo que falle (el código compila, pero los tests no se han ejecutado nunca).
@@ -106,8 +108,9 @@ Antes, en el entorno de origen (sin Maven Central), se verificó:
 - React + Vite + TS en `frontend/`. Sin librerías de componentes: el diseño es propio (ver comentario en `src/index.css`).
 - Modo demo (`VITE_USE_MOCKS=true`, por defecto): pantalla de login propia con las cuentas de `api/mocks.ts`. Con backend real el login lo pinta Keycloak (falta un tema de Keycloak con este mismo diseño).
 - La rama `figma-demo` es una copia de `frontend/` preparada para Figma (HashRouter, base relativa y scripts `.figma/make`). Se sincroniza a mano desde `frontend/` cuando cambia la demo.
-- Concepto visual: el registro administrativo. Hojas de taco para las fechas y un sello violeta (filtro SVG) para lo presentado. El violeta es el único acento: no lo uses para decorar.
-- Tipografía: Public Sans con cifras tabulares. Jerarquía con filetes, sin tarjetas con sombra.
+- Concepto visual (rediseño del 20/12/2026): el calendario de pared de la oficina. Lateral de tinta violeta oscura (`--night`), hojas de taco perforadas para los plazos (tira "Lo próximo" en el panel) y el sello violeta para lo presentado. El violeta es el acento de acción y de lo propio del cliente; ámbar = queda poco, rojo = vencido.
+- Tipografía: Bricolage Grotesque (`--display`) para titulares y números grandes; Public Sans con cifras tabulares para el texto.
+- El login real lo pinta Keycloak con el tema `infra/keycloak-themes/aldia` (FreeMarker + CSS, mismo diseño que `LoginPage.tsx`). El realm lo activa con `"loginTheme": "aldia"`.
 - Textos en español, en segunda persona y orientados a la acción ("Añadir fechas de caducidad", no "Enviar").
 
 ## Cómo arrancar

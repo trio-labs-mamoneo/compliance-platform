@@ -219,6 +219,7 @@ interface CustomEntry extends CustomObligationInput {
 const customByCompany: Record<string, CustomEntry[]> = {
   [TALLER]: [
     { code: 'PROPIA_DEMO01', title: 'Revisión anual del compresor del taller', notes: 'Llamar a Compresores Levante', firstDate: '2027-02-10', repeat: 'YEARLY' },
+    { code: 'PROPIA_DEMO02', title: 'Seguro de responsabilidad civil del taller', notes: 'Póliza en Mapfre, oficina de Ruzafa', firstDate: '2027-03-31', repeat: 'ONCE', document: true },
   ],
 }
 
@@ -244,7 +245,7 @@ function datesOf(entry: CustomEntry): string[] {
 
 function customObligations(companyId: string): Obligation[] {
   return (customByCompany[companyId] ?? []).flatMap((entry) => datesOf(entry).map((due) => ({
-    companyId, ruleCode: entry.code, title: entry.title, authority: 'PROPIA', scope: 'INTERNAL' as Scope,
+    companyId, ruleCode: entry.code, title: entry.title, authority: entry.document ? 'DOCUMENTO' : 'PROPIA', scope: 'INTERNAL' as Scope,
     periodicity: PERIODICITY_BY_REPEAT[entry.repeat], periodKey: due, windowFrom: null, dueDate: due,
     status: 'PENDING' as ObligationStatus, legalRef: null, custom: true, notes: entry.notes || null,
   })))
