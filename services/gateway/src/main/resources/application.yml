@@ -31,6 +31,12 @@ spring:
                 - Path=/api/admin/sector-packs/**
               filters:
                 - StripPrefix=1
+            - id: admin-obligations
+              uri: ${COMPLIANCE_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/admin/companies/*/obligations/**
+              filters:
+                - StripPrefix=1
             - id: admin-companies
               uri: ${COMPANY_SERVICE_URL:http://localhost:8081}
               predicates:

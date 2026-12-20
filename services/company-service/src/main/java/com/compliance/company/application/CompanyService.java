@@ -3,12 +3,16 @@ package com.compliance.company.application;
 import com.compliance.common.domain.DomainException;
 import com.compliance.common.domain.NotFoundException;
 import com.compliance.common.domain.TenantId;
+import com.compliance.company.domain.model.ClientAccount;
 import com.compliance.company.domain.model.Company;
 import com.compliance.company.domain.model.CompanyProfile;
+import com.compliance.company.domain.model.TenantPlan;
+import com.compliance.company.domain.port.in.AdminClientsQuery;
 import com.compliance.company.domain.port.in.FindCompaniesQuery;
 import com.compliance.company.domain.port.in.RegisterCompanyUseCase;
 import com.compliance.company.domain.port.in.UpdateCompanyProfileUseCase;
 import com.compliance.company.domain.port.out.CompanyRepository;
+import com.compliance.company.domain.port.out.TenantPlans;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,12 +22,14 @@ import java.util.UUID;
 /** Implementa los casos de uso de empresas. Solo orquesta: las reglas viven en el dominio. */
 @Service
 @Transactional
-class CompanyService implements RegisterCompanyUseCase, UpdateCompanyProfileUseCase, FindCompaniesQuery {
+class CompanyService implements RegisterCompanyUseCase, UpdateCompanyProfileUseCase, FindCompaniesQuery, AdminClientsQuery {
 
     private final CompanyRepository companies;
+    private final TenantPlans plans;
 
-    CompanyService(CompanyRepository companies) {
+    CompanyService(CompanyRepository companies, TenantPlans plans) {
         this.companies = companies;
+        this.plans = plans;
     }
 
     @Override
@@ -55,7 +61,19 @@ class CompanyService implements RegisterCompanyUseCase, UpdateCompanyProfileUseC
 
     @Override
     @Transactional(readOnly = true)
-    public List<Company> allTenants() {
-        return companies.findAllTenants();
+    public List<ClientAccount> allClients() {
+        return companies.findAllTenants().stream().map(this::withPlan).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ClientAccount client(UUID companyId) {
+        return companies.findByIdAnyTenant(companyId)
+                .map(this::withPlan)
+                .orElseThrow(() -> new NotFoundException("Empresa", companyId));
+    }
+
+    private ClientAccount withPlan(Company company) {
+        return new ClientAccount(company, plans.find(company.tenantId()).orElse(TenantPlan.UNKNOWN));
     }
 }

@@ -13,4 +13,7 @@ import java.util.UUID;
 public interface CompanyDirectory {
 
     Optional<CompanySnapshot> find(TenantId tenantId, UUID companyId);
+
+    /** Sin filtro de tenant, para la administración: el tenant viene en la propia respuesta. */
+    Optional<CompanySnapshot> findAnyTenant(UUID companyId);
 }

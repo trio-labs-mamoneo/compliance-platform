@@ -36,10 +36,20 @@ class ObligationService implements EvaluateObligationsUseCase {
 
     @Override
     public List<Obligation> obligationsFor(TenantId tenantId, UUID companyId, DateRange range) {
-        CompanySnapshot company = companies.find(tenantId, companyId)
-                .orElseThrow(() -> new NotFoundException("Empresa", companyId));
+        return evaluate(companies.find(tenantId, companyId)
+                .orElseThrow(() -> new NotFoundException("Empresa", companyId)), range);
+    }
+
+    @Override
+    public List<Obligation> obligationsForAnyTenant(UUID companyId, DateRange range) {
+        return evaluate(companies.findAnyTenant(companyId)
+                .orElseThrow(() -> new NotFoundException("Empresa", companyId)), range);
+    }
+
+    /** El tenant que cuenta es el de la empresa: decide qué reglas propias y qué ajustes se aplican. */
+    private List<Obligation> evaluate(CompanySnapshot company, DateRange range) {
         List<SectorPack> packs = packHierarchy(company.sectorPack());
-        List<RuleVersion> versions = catalog.activeVersions(packs.stream().map(SectorPack::code).toList(), tenantId, range);
+        List<RuleVersion> versions = catalog.activeVersions(packs.stream().map(SectorPack::code).toList(), company.tenantId(), range);
         WorkingDayCalendar calendar = holidays.forLocation(company.regionCode(), company.municipalityCode(), range);
         return evaluator.evaluate(company, versions, packs, range, calendar);
     }

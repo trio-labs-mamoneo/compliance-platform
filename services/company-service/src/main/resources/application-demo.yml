@@ -1,4 +1,7 @@
-# Perfil de demostración: añade una clínica de ejemplo. Arrancar con --spring.profiles.active=demo
+# Perfil de demostración: añade clientes de ejemplo. Arrancar con --spring.profiles.active=demo
 spring:
   flyway:
     locations: classpath:db/migration,classpath:db/demo
+    # Las migraciones de demo van numeradas a partir de 1000; así una migración nueva del esquema
+    # (V2, V3…) se aplica también en una base de datos de demo que ya tenga la V1000.
+    out-of-order: true

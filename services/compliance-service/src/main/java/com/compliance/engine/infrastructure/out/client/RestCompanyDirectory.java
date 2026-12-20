@@ -30,13 +30,23 @@ class RestCompanyDirectory implements CompanyDirectory {
 
     @Override
     public Optional<CompanySnapshot> find(TenantId tenantId, UUID companyId) {
+        return fetch("/companies/{id}", companyId).map(response -> response.toSnapshot(tenantId));
+    }
+
+    /** Endpoint de administración de company-service: exige el rol platform-admin en el token reenviado. */
+    @Override
+    public Optional<CompanySnapshot> findAnyTenant(UUID companyId) {
+        return fetch("/admin/companies/{id}", companyId)
+                .map(response -> response.toSnapshot(new TenantId(response.tenantId())));
+    }
+
+    private Optional<CompanyResponse> fetch(String path, UUID companyId) {
         try {
-            CompanyResponse body = http.get()
-                    .uri("/companies/{id}", companyId)
+            return Optional.ofNullable(http.get()
+                    .uri(path, companyId)
                     .headers(headers -> headers.setBearerAuth(currentToken()))
                     .retrieve()
-                    .body(CompanyResponse.class);
-            return Optional.ofNullable(body).map(response -> response.toSnapshot(tenantId));
+                    .body(CompanyResponse.class));
         } catch (HttpClientErrorException e) {
             if (e.getStatusCode().isSameCodeAs(HttpStatusCode.valueOf(404))) {
                 return Optional.empty();
@@ -50,8 +60,11 @@ class RestCompanyDirectory implements CompanyDirectory {
         return auth.getToken().getTokenValue();
     }
 
-    /** Copia local del contrato de company-service: solo los campos que necesita el motor. */
-    record CompanyResponse(UUID id, String legalName, Profile profile) {
+    /**
+     * Copia local del contrato de company-service: solo los campos que necesita el motor.
+     * {@code tenantId} solo viene en el endpoint de administración.
+     */
+    record CompanyResponse(UUID id, UUID tenantId, String legalName, Profile profile) {
 
         record Profile(String legalForm, String sectorPack, String regionCode, String municipalityCode,
                        int employees, Map<String, Object> attributes) {
