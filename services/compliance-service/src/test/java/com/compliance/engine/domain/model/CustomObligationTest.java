@@ -48,4 +48,12 @@ class CustomObligationTest {
         assertThatThrownBy(() -> new CustomObligation(" ", null, LocalDate.of(2027, 1, 1), CustomObligation.Repeat.ONCE))
                 .isInstanceOf(DomainException.class);
     }
+
+    @Test
+    void documentIsMarkedForTheDocumentsPage() {
+        var version = new CustomObligation("Seguro del local", null, LocalDate.of(2027, 6, 30),
+                CustomObligation.Repeat.ONCE, true).toRuleVersion(TENANT);
+
+        assertThat(version.rule().authority()).isEqualTo("DOCUMENTO");
+    }
 }

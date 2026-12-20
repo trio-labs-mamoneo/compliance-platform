@@ -74,6 +74,11 @@ const AUTHORITIES: Record<string, string> = {
 
 export const authorityLabel = (code: string) => AUTHORITIES[code] ?? code
 
+/** Documento que ha añadido el propio cliente. */
+export const isOwnDocument = (o: Obligation) => !!o.custom && o.authority === 'DOCUMENTO'
+/** Texto para lo que ha añadido el cliente: documento o tarea. */
+export const ownLabel = (o: Obligation) => (isOwnDocument(o) ? 'Documento tuyo' : 'Añadida por ti')
+
 export const SCOPE_LABEL: Record<Scope, string> = {
   STATE: 'Estatal',
   REGIONAL: 'Autonómica',

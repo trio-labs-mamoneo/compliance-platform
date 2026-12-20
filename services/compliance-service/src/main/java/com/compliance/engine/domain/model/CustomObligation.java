@@ -15,8 +15,9 @@ import java.util.stream.IntStream;
  * Se guarda como una regla propia del tenant, así el motor la calcula igual que las del sector.
  *
  * @param firstDate primera fecha en que vence; fija el día del mes y, en las anuales o trimestrales, el mes
+ * @param document  true si es un documento que caduca (seguro, permiso…): se lista en "Documentos y caducidades"
  */
-public record CustomObligation(String title, String notes, LocalDate firstDate, Repeat repeat) {
+public record CustomObligation(String title, String notes, LocalDate firstDate, Repeat repeat, boolean document) {
 
     /** Pack al que se cuelgan las reglas propias: COMMON-ES existe siempre. */
     static final String PACK = "COMMON-ES";
@@ -24,6 +25,11 @@ public record CustomObligation(String title, String notes, LocalDate firstDate, 
     /** Cada cuánto se repite. Cada valor dice qué periodicidad del motor usa y en qué meses vence. */
     public enum Repeat {
         ONCE, MONTHLY, QUARTERLY, YEARLY
+    }
+
+    /** Tarea propia (no documento). */
+    public CustomObligation(String title, String notes, LocalDate firstDate, Repeat repeat) {
+        this(title, notes, firstDate, repeat, false);
     }
 
     public CustomObligation {
@@ -39,7 +45,7 @@ public record CustomObligation(String title, String notes, LocalDate firstDate, 
     /** Convierte el formulario en una regla versionada propia del tenant. */
     public RuleVersion toRuleVersion(TenantId tenantId) {
         String code = "PROPIA_" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
-        Rule rule = new Rule(code, PACK, Rule.Scope.INTERNAL, "PROPIA", title, tenantId, notes);
+        Rule rule = new Rule(code, PACK, Rule.Scope.INTERNAL, document ? "DOCUMENTO" : "PROPIA", title, tenantId, notes);
         int day = firstDate.getDayOfMonth();
         int month = firstDate.getMonthValue();
         return switch (repeat) {

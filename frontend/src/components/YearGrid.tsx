@@ -1,6 +1,6 @@
 // Doce meses en rejilla, cada uno con sus plazos por día. Lo usan el calendario del cliente y el de la administración.
 import type { Obligation } from '../api/types'
-import { authorityLabel, fmt, isDated, parseDay, today } from '../lib/format'
+import { authorityLabel, fmt, isDated, ownLabel, parseDay, today } from '../lib/format'
 
 /** whoLabel: texto bajo cada plazo; por defecto, ante quién se presenta. */
 export function YearGrid({ obligations, whoLabel }: { obligations: Obligation[]; whoLabel?: (o: Obligation) => string }) {
@@ -12,7 +12,7 @@ export function YearGrid({ obligations, whoLabel }: { obligations: Obligation[];
   const dated = obligations
     .filter((o) => o.dueDate && (isDated(o) || o.periodicity === 'ON_EXPIRY'))
     .sort((a, b) => a.dueDate!.localeCompare(b.dueDate!))
-  const label = whoLabel ?? ((o: Obligation) => (o.custom ? 'Añadida por ti' : authorityLabel(o.authority)))
+  const label = whoLabel ?? ((o: Obligation) => (o.custom ? ownLabel(o) : authorityLabel(o.authority)))
 
   return (
     <div className="year">

@@ -36,13 +36,14 @@ class CustomObligationController {
     record CustomObligationRequest(@NotBlank @Size(max = 140) String title,
                                    @Size(max = 500) String notes,
                                    @NotNull LocalDate firstDate,
-                                   @NotNull Repeat repeat) {
+                                   @NotNull Repeat repeat,
+                                   boolean document) {
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     Map<String, String> add(@PathVariable UUID companyId, @Valid @RequestBody CustomObligationRequest body) {
-        var obligation = new CustomObligation(body.title(), body.notes(), body.firstDate(), body.repeat());
+        var obligation = new CustomObligation(body.title(), body.notes(), body.firstDate(), body.repeat(), body.document());
         return Map.of("code", manage.add(tenant.get(), obligation));
     }
 

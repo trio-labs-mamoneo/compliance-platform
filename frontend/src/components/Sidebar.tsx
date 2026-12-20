@@ -3,6 +3,7 @@
 // del cliente que tenga abierto.
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useApp } from '../state/AppContext'
+import { Logo } from './Logo'
 
 const CLIENT_LINKS = [
   { to: '/', label: 'Panel' },
@@ -65,8 +66,9 @@ export function Sidebar() {
   return (
     <aside className="sidebar">
       <div className="brand">
-        <img src="/favicon.svg" alt="" width={26} height={26} />
+        <Logo />
         <span>Aldía</span>
+        {isAdmin && <span className="brand__tag">ADMIN</span>}
       </div>
 
       {isAdmin && (
