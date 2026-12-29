@@ -4,7 +4,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { addCustomObligation } from '../api/client'
 import type { Repeat } from '../api/types'
 import { canManageOwnObligations } from '../auth/keycloak'
-import { fmt, parseDay, today } from '../lib/format'
+import { fmt, isoDay, parseDay, today } from '../lib/format'
 import { useApp } from '../state/AppContext'
 
 const REPEATS: { value: Repeat; label: string }[] = [
@@ -17,10 +17,7 @@ const REPEATS: { value: Repeat; label: string }[] = [
 /** Ideas de un clic para no empezar con la hoja en blanco. */
 const SUGGESTIONS = ['Revisar los extintores', 'Pagar el seguro del local', 'Renovar el certificado digital', 'Pasar la ITV de la furgoneta']
 
-const isoToday = () => {
-  const d = today()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
+const isoToday = () => isoDay(today())
 
 /** Frase de confirmación: "El 13 de marzo y después cada trimestre". */
 function preview(date: string, repeat: Repeat): string {

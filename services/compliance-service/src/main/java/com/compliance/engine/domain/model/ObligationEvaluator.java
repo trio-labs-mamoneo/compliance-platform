@@ -4,6 +4,9 @@ import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -33,6 +36,24 @@ public final class ObligationEvaluator {
                 .map(pack -> Obligation.notCovered(company.id(), pack, company.municipalityCode()));
 
         return Stream.concat(applicable, gaps).sorted(BY_DUE_DATE).toList();
+    }
+
+    /**
+     * Añade a las obligaciones calculadas lo que la empresa ha anotado y marca las que se han pasado de plazo.
+     * Vuelve a ordenar porque la fecha de caducidad de un documento viene de la anotación.
+     */
+    public List<Obligation> track(List<Obligation> obligations, List<Tracking> trackings, LocalDate today) {
+        Map<String, Tracking> byKey = trackings.stream()
+                .collect(Collectors.toMap(t -> key(t.ruleCode(), t.periodKey()), Function.identity()));
+        return obligations.stream()
+                .map(o -> Optional.ofNullable(byKey.get(key(o.ruleCode(), o.periodKey()))).map(o::with).orElse(o))
+                .map(o -> o.asOf(today))
+                .sorted(BY_DUE_DATE)
+                .toList();
+    }
+
+    private static String key(String ruleCode, String periodKey) {
+        return ruleCode + "|" + periodKey;
     }
 
     /** Los plazos legales pasan al siguiente día hábil; los del propio cliente se quedan en la fecha que eligió. */

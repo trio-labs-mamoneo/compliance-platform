@@ -1,7 +1,6 @@
 // Formato de fechas y textos en español. Todo lo que el usuario lee sobre una obligación pasa por aquí.
 import type { Obligation, Scope } from '../api/types'
-import { DEMO_TODAY } from '../api/mocks'
-import { USE_MOCKS } from '../api/client'
+import { DEMO_TODAY, USE_MOCKS } from '../api/mode'
 
 const MS_PER_DAY = 86_400_000
 
@@ -14,6 +13,10 @@ export function parseDay(iso: string): Date {
   const [y, m, d] = iso.split('-').map(Number)
   return new Date(y, m - 1, d)
 }
+
+/** Fecha en formato AAAA-MM-DD, el que usan la API y los campos de fecha. */
+export const isoDay = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 export function daysUntil(iso: string): number {
   return Math.round((parseDay(iso).getTime() - today().getTime()) / MS_PER_DAY)
@@ -31,6 +34,7 @@ export const fmt = {
   shortMonth: (iso: string) => shortMonth.format(parseDay(iso)).replace('.', ''),
   monthYear: (iso: string) => monthYear.format(parseDay(iso)),
   weekday: (iso: string) => weekday.format(parseDay(iso)).replace('.', ''),
+  full: (iso: string) => parseDay(iso).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }),
   day: (iso: string) => String(parseDay(iso).getDate()),
 }
 
@@ -70,6 +74,7 @@ const AUTHORITIES: Record<string, string> = {
   ENTIDADES_GESTION: 'SGAE y entidades de gestión',
   CONSEJERIA_INDUSTRIA: 'Consejería de Industria',
   AUTORIDAD_LABORAL: 'Autoridad laboral',
+  AIPI: 'Autoridad de Protección del Informante',
 }
 
 export const authorityLabel = (code: string) => AUTHORITIES[code] ?? code

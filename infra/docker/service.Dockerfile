@@ -9,4 +9,6 @@ RUN --mount=type=cache,target=/root/.m2 mvn -q -B -pl ${MODULE} -am package -Dsk
 
 FROM docker.io/library/eclipse-temurin:21-jre
 COPY --from=build /app.jar /app.jar
+# Sin root: si alguien explota el servicio, no manda en el contenedor.
+USER 10001
 ENTRYPOINT ["java", "-jar", "/app.jar"]

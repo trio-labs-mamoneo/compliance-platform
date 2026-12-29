@@ -4,6 +4,7 @@ import type { Obligation } from '../api/types'
 import { AddToCalendar } from '../components/AddToCalendar'
 import { NextStrip } from '../components/NextStrip'
 import { ObligationRow } from '../components/ObligationRow'
+import { TrackButton } from '../components/TrackButton'
 import { daysUntil, fmt, isExpiry, isOngoing, today } from '../lib/format'
 import { useApp } from '../state/AppContext'
 
@@ -21,7 +22,7 @@ export function Dashboard() {
   const next30 = open.filter((o) => daysUntil(o.dueDate!) >= 0 && daysUntil(o.dueDate!) <= 30)
   const gaps = obligations.filter((o) => o.status === 'NOT_COVERED')
   const missingDates = obligations.filter((o) => isExpiry(o) && !o.dueDate)
-  const recentlyDone = obligations.filter((o) => o.status === 'DONE')
+  const recentlyDone = obligations.filter((o) => o.status === 'DONE' && o.dueDate)
   const upcoming = open.filter((o) => daysUntil(o.dueDate!) >= 0 && !overdue.includes(o))
   // Los cinco primeros van en la tira de hojas; la agenda sigue a partir de ahí.
   const strip = upcoming.slice(0, STRIP_SIZE)
@@ -39,7 +40,9 @@ export function Dashboard() {
         <section className="notice" aria-label="Necesita tu atención">
           {overdue.map((o) => (
             <p key={o.ruleCode + o.periodKey}>
-              <strong>{o.title}</strong> venció el {fmt.dayMonth(o.dueDate!)}. Preséntalo cuanto antes para reducir el recargo.
+              {isExpiry(o)
+                ? <><strong>{o.title}</strong> caducó el {fmt.dayMonth(o.dueDate!)}. Renuévalo y <Link to="/documentos">actualiza la fecha</Link>.</>
+                : <><strong>{o.title}</strong> venció el {fmt.dayMonth(o.dueDate!)}. Preséntalo cuanto antes para reducir el recargo.{' '}<TrackButton o={o} /></>}
             </p>
           ))}
           {gaps.map((o) => (

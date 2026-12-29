@@ -13,7 +13,7 @@ if errorlevel 1 (
   exit /b 1
 )
 echo.
-echo Aplicacion en http://localhost:5173  (usuarios en el README, contrasena: demo)
+echo Aplicacion en http://localhost:5173  (usuarios en el README, contrasena: Aldia-demo-2026)
 echo Para pararla: %ENGINE% compose -f infra/docker-compose.yml --profile app down
 start "" http://localhost:5173
 pause

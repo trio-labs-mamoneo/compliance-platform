@@ -1,10 +1,9 @@
 // Datos de ejemplo para trabajar el frontend sin backend (VITE_USE_MOCKS=true).
 // Simulan una gestoría que lleva cuatro empresas de sectores distintos. Las fechas son las que calcula
 // el motor real a 17/12/2026, con los plazos de fin de semana o festivo ya movidos al siguiente día hábil.
-import type { Company, CustomObligationInput, Obligation, ObligationStatus, Periodicity, Repeat, Scope, SectorAttribute } from './types'
+import type { Company, CustomObligationInput, Obligation, ObligationStatus, Periodicity, Repeat, Scope, TrackingInput } from './types'
+import { DEMO_TODAY } from './mode'
 import type { SessionUser } from '../auth/keycloak'
-
-export const DEMO_TODAY = '2026-12-17'
 
 const TALLER = '3f1a2b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b'
 const REFORMAS = '6b7c8d9e-0f1a-4b2c-9d3e-4f5a6b7c8d9e'
@@ -54,35 +53,6 @@ export const demoAccounts: DemoAccount[] = [
     description: 'Administración: gestiona todos los clientes' },
 ]
 
-const COMMON_ATTRS: SectorAttribute[] = [
-  { key: 'local_alquilado', type: 'boolean', label: 'Mi local es alquilado' },
-  { key: 'iva_exento', type: 'boolean', label: 'Mi actividad está exenta de IVA' },
-]
-
-export const sectorAttributes: Record<string, SectorAttribute[]> = {
-  'TALLER-AUTOMOCION': [
-    { key: 'genera_residuos_peligrosos', type: 'boolean', label: 'Genero residuos peligrosos (aceites, baterías, filtros)' },
-    { key: 'tiene_extintores', type: 'boolean', label: 'Tengo extintores en el taller' },
-    ...COMMON_ATTRS,
-  ],
-  'REFORMAS-CONSTRUCCION': [
-    { key: 'subcontrata', type: 'boolean', label: 'Subcontrato o trabajo como subcontrata en obras' },
-    { key: 'genera_rcd', type: 'boolean', label: 'Genero residuos de obra (escombros)' },
-    ...COMMON_ATTRS,
-  ],
-  HOSTELERIA: [
-    { key: 'tiene_terraza', type: 'boolean', label: 'Tengo terraza en la vía pública' },
-    { key: 'pone_musica', type: 'boolean', label: 'Pongo música ambiente' },
-    ...COMMON_ATTRS,
-  ],
-  'SANIDAD-CLINICAS': [
-    { key: 'tiene_radiologia', type: 'boolean', label: 'Tengo equipo de rayos X' },
-    { key: 'genera_residuos_sanitarios', type: 'boolean', label: 'Genero residuos sanitarios (agujas, material biológico)' },
-    { key: 'profesionales_sanitarios', type: 'integer', label: 'Profesionales sanitarios en la clínica' },
-    ...COMMON_ATTRS,
-  ],
-}
-
 // ---------- Generación de obligaciones de ejemplo ----------
 
 type Row = [code: string, title: string, authority: string, scope: Scope, periodicity: Periodicity,
@@ -121,6 +91,8 @@ function commonRows(p: FiscalProfile): Row[] {
     rows.push(yearly('AEAT_190', 'Resumen anual de retenciones (modelo 190)', '2026', '2027-02-01'))
     rows.push(...SOCIAL_SECURITY.map(([period, due]): Row => ['TGSS_SEGUROS_SOCIALES', 'Cotizaciones a la Seguridad Social de la plantilla', 'TGSS', 'STATE', 'MONTHLY', period, due]))
     rows.push(ongoing('LAB_REGISTRO_JORNADA', 'Registro diario de jornada de la plantilla', 'INSPECCION_TRABAJO', 'STATE'))
+    rows.push(ongoing('LAB_PROTOCOLO_ACOSO', 'Protocolo contra el acoso sexual y por razón de sexo', 'INSPECCION_TRABAJO', 'STATE'))
+    rows.push(ongoing('LAB_REGISTRO_RETRIBUTIVO', 'Registro salarial de la plantilla por sexo y puesto', 'INSPECCION_TRABAJO', 'STATE'))
     rows.push(ongoing('PRL_EVALUACION_RIESGOS', 'Evaluación de riesgos laborales y plan de prevención', 'INSPECCION_TRABAJO', 'STATE'))
   }
   if (p.rented) rows.push(...quarterly('AEAT_115', 'Retenciones del alquiler del local (modelo 115)'), yearly('AEAT_180', 'Resumen anual de retenciones del alquiler (modelo 180)', '2026', '2027-02-01'))
@@ -156,6 +128,7 @@ const rowsByCompany: Record<string, Row[]> = {
     expiry('OBR_REA', 'Renovación de la inscripción en el Registro de Empresas Acreditadas (REA)', 'AUTORIDAD_LABORAL', 'REGIONAL', '2027-01-28'),
     expiry('CERT_DIGITAL_RENOVACION', 'Renovación del certificado digital', 'FNMT', 'INTERNAL', null),
     ongoing('OBR_LIBRO_SUBCONTRATACION', 'Libro de subcontratación en cada obra', 'AUTORIDAD_LABORAL', 'STATE'),
+    ongoing('OBR_CAE', 'Coordinación de actividades empresariales (CAE) con contratas y subcontratas', 'INSPECCION_TRABAJO', 'STATE'),
     ongoing('OBR_FORMACION_PRL', 'Formación específica en prevención del sector y Tarjeta Profesional de la Construcción', 'INSPECCION_TRABAJO', 'SECTOR'),
     ongoing('OBR_RESIDUOS_RCD', 'Plan y entrega de residuos de construcción y demolición a gestor autorizado', 'CONSEJERIA_MEDIO_AMBIENTE', 'REGIONAL'),
   ],
@@ -166,6 +139,7 @@ const rowsByCompany: Record<string, Row[]> = {
     ongoing('HOS_APPCC', 'Plan APPCC y registros diarios de higiene', 'CONSEJERIA_SANIDAD', 'SECTOR'),
     ongoing('HOS_ALERGENOS', 'Información de alérgenos en carta', 'CONSEJERIA_SANIDAD', 'SECTOR'),
     ongoing('HOS_FORMACION_MANIPULADORES', 'Formación en higiene alimentaria de la plantilla', 'CONSEJERIA_SANIDAD', 'SECTOR'),
+    ongoing('HOS_HOJAS_RECLAMACIONES', 'Hojas de reclamaciones y cartel informativo a la vista', 'CONSUMO', 'REGIONAL'),
     ongoing('HOS_MUSICA_LICENCIA', 'Licencia de comunicación pública de música', 'ENTIDADES_GESTION', 'SECTOR'),
   ],
   [CLINIC]: [
@@ -200,15 +174,6 @@ function toObligation(companyId: string, row: Row): Obligation {
 export const obligationsByCompany: Record<string, Obligation[]> = Object.fromEntries(
   Object.entries(rowsByCompany).map(([id, rows]) => [id, rows.map((row) => toObligation(id, row))]),
 )
-
-/** Sectores cargados (reflejan sector-packs/*.yaml). */
-export const sectorPacks = [
-  { code: 'COMMON-ES', name: 'Obligaciones comunes (España)', version: '0.1.0', rules: 16, extendsCommon: false },
-  { code: 'TALLER-AUTOMOCION', name: 'Talleres de automoción', version: '0.1.0', rules: 5, extendsCommon: true },
-  { code: 'REFORMAS-CONSTRUCCION', name: 'Reformas y construcción', version: '0.1.0', rules: 4, extendsCommon: true },
-  { code: 'HOSTELERIA', name: 'Hostelería', version: '0.1.0', rules: 6, extendsCommon: true },
-  { code: 'SANIDAD-CLINICAS', name: 'Clínicas sanitarias', version: '0.1.0', rules: 8, extendsCommon: true },
-]
 
 // ---------- Obligaciones propias del cliente (en memoria, solo para la demo) ----------
 
@@ -253,6 +218,7 @@ function customObligations(companyId: string): Obligation[] {
 
 export function obligationsFor(companyId: string): Obligation[] {
   return [...(obligationsByCompany[companyId] ?? []), ...customObligations(companyId)]
+    .map((o) => ({ ...o, ...tracked[trackingKey(companyId, o.ruleCode, o.periodKey)] }))
 }
 
 export function addCustom(companyId: string, input: CustomObligationInput): void {
@@ -262,4 +228,16 @@ export function addCustom(companyId: string, input: CustomObligationInput): void
 
 export function removeCustom(companyId: string, code: string): void {
   customByCompany[companyId] = (customByCompany[companyId] ?? []).filter((e) => e.code !== code)
+}
+
+// ---------- Lo que el cliente anota sobre sus obligaciones (en memoria, solo para la demo) ----------
+
+const tracked: Record<string, Partial<Obligation>> = {}
+const trackingKey = (companyId: string, code: string, period: string) => `${companyId}|${code}|${period}`
+
+export function track(companyId: string, code: string, input: TrackingInput): void {
+  const done = input.status === 'DONE'
+  tracked[trackingKey(companyId, code, input.periodKey)] = input.expiresOn
+    ? { dueDate: input.expiresOn }
+    : { status: input.status, doneOn: done ? input.doneOn : undefined, reference: done ? input.reference || null : null }
 }

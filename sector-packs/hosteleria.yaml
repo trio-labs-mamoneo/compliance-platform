@@ -3,7 +3,7 @@
 # el motor devuelve una obligación NOT_COVERED en lugar de callarse.
 code: HOSTELERIA
 name: Hostelería
-version: 0.1.0
+version: 0.2.0
 extendsPacks: [COMMON-ES]
 coveredMunicipalities: ["28079"]
 attributes:
@@ -73,3 +73,13 @@ rules:
             - { attr: municipalityCode, op: eq, value: "28079" }
             - { attr: tiene_terraza, op: eq, value: true }
         legalRef: Ordenanza de Terrazas y Quioscos de Hostelería de Madrid
+
+  - code: HOS_HOJAS_RECLAMACIONES
+    scope: REGIONAL
+    authority: CONSUMO
+    title: Hojas de reclamaciones y cartel informativo a la vista
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: CONTINUOUS
+        condition: {}
+        legalRef: Normativa autonómica de consumo

@@ -17,28 +17,39 @@ export interface SessionUser {
   roles: Role[]
 }
 
+const ROLES: Role[] = ['tenant-admin', 'tenant-user', 'platform-admin', 'partner-professional']
+
 export const isPlatformAdmin = (u: SessionUser | null) => !!u?.roles.includes('platform-admin')
-/** Puede cambiar los datos de la empresa: su administrador o el equipo de la plataforma. */
-export const canEditCompany = (u: SessionUser | null) =>
-  !!u && (u.roles.includes('tenant-admin') || u.roles.includes('platform-admin'))
+/**
+ * Puede cambiar los datos de la empresa: solo su administradora. El equipo de la plataforma consulta.
+ * Esto solo decide qué botones se pintan; quien lo impide de verdad es el backend.
+ */
+export const canEditCompany = (u: SessionUser | null) => !!u?.roles.includes('tenant-admin')
+/** Anotar y añadir obligaciones: la administradora de la empresa (el tenant sale de su token). */
+export const canManageOwnObligations = canEditCompany
 
 /** Login obligatorio contra Keycloak. Devuelve el usuario cuando Keycloak redirige de vuelta. */
-/** Obligaciones propias: las añade o quita la administradora de la empresa (el tenant sale de su token). */
-export const canManageOwnObligations = (u: SessionUser | null) => !!u?.roles.includes('tenant-admin')
-
 export async function keycloakLogin(): Promise<SessionUser> {
   await keycloak.init({ onLoad: 'login-required', pkceMethod: 'S256', checkLoginIframe: false })
   const token = keycloak.tokenParsed ?? {}
   return {
     name: String(token.name ?? token.preferred_username ?? ''),
     email: String(token.email ?? ''),
-    roles: (token.realm_access?.roles ?? []) as Role[],
+    // Keycloak añade roles internos (offline_access, default-roles-…) que aquí no pintan nada.
+    roles: ROLES.filter((r) => token.realm_access?.roles.includes(r)),
   }
 }
 
-/** Token vigente; lo renueva si le quedan menos de 30 segundos. */
+/**
+ * Token vigente; lo renueva si le quedan menos de 30 segundos. Vive solo en memoria: nunca en localStorage
+ * ni en la URL. Si la sesión ha caducado, vuelve a pedir la contraseña.
+ */
 export async function getToken(): Promise<string> {
-  await keycloak.updateToken(30)
+  try {
+    await keycloak.updateToken(30)
+  } catch {
+    await keycloak.login()
+  }
   return keycloak.token ?? ''
 }
 

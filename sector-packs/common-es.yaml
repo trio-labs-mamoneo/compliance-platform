@@ -2,7 +2,7 @@
 # Todos los packs sectoriales heredan de este. Revisar cada año con el calendario del contribuyente de la AEAT.
 code: COMMON-ES
 name: Obligaciones comunes (España)
-version: 0.1.0
+version: 0.2.0
 extendsPacks: []
 coveredMunicipalities: []
 attributes:
@@ -194,3 +194,54 @@ rules:
         periodicity: ON_EXPIRY
         condition: {}
         legalRef: Ley 6/2020 de servicios electrónicos de confianza
+
+  - code: LAB_PROTOCOLO_ACOSO
+    scope: STATE
+    authority: INSPECCION_TRABAJO
+    title: Protocolo contra el acoso sexual y por razón de sexo
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: CONTINUOUS
+        condition: { attr: employees, op: gte, value: 1 }
+        legalRef: LO 3/2007, art. 48
+
+  - code: LAB_REGISTRO_RETRIBUTIVO
+    scope: STATE
+    authority: INSPECCION_TRABAJO
+    title: Registro salarial de la plantilla por sexo y puesto
+    versions:
+      - validFrom: "2021-04-14"
+        periodicity: CONTINUOUS
+        condition: { attr: employees, op: gte, value: 1 }
+        legalRef: Estatuto de los Trabajadores, art. 28.2; RD 902/2020
+
+  - code: LAB_PLAN_IGUALDAD
+    scope: STATE
+    authority: INSPECCION_TRABAJO
+    title: Plan de igualdad negociado y registrado
+    versions:
+      - validFrom: "2022-03-07"
+        periodicity: CONTINUOUS
+        condition: { attr: employees, op: gte, value: 50 }
+        legalRef: LO 3/2007, art. 45; RD 901/2020
+
+  - code: LAB_CANAL_DENUNCIAS
+    scope: STATE
+    authority: AIPI
+    title: Canal interno de denuncias
+    versions:
+      - validFrom: "2023-12-01"
+        periodicity: CONTINUOUS
+        condition: { attr: employees, op: gte, value: 50 }
+        legalRef: Ley 2/2023, art. 10
+
+  # La norma dice "más de 50", no "50 o más".
+  - code: LAB_MEDIDAS_LGTBI
+    scope: STATE
+    authority: INSPECCION_TRABAJO
+    title: Medidas para la igualdad de las personas LGTBI
+    versions:
+      - validFrom: "2024-10-10"
+        periodicity: CONTINUOUS
+        condition: { attr: employees, op: gte, value: 51 }
+        legalRef: Ley 4/2023, art. 15; RD 1026/2024

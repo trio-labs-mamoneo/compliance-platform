@@ -5,6 +5,24 @@
   "enabled": true,
   "sslRequired": "external",
   "registrationAllowed": false,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "minimumQuickLoginWaitSeconds": 60,
+  "quickLoginCheckMilliSeconds": 1000,
+  "maxDeltaTimeSeconds": 43200,
+  "passwordPolicy": "length(12) and maxLength(128) and notUsername(undefined) and notEmail(undefined)",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "eventsEnabled": true,
+  "eventsExpiration": 7776000,
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": true,
   "loginWithEmailAllowed": true,
   "internationalizationEnabled": true,
   "supportedLocales": [
@@ -71,6 +89,7 @@
       "name": "Frontend web",
       "publicClient": true,
       "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
       "directAccessGrantsEnabled": false,
       "redirectUris": [
         "http://localhost:5173/*"
@@ -83,6 +102,16 @@
         "post.logout.redirect.uris": "http://localhost:5173/*"
       },
       "protocolMappers": [
+        {
+          "name": "audience compliance-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "compliance-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
         {
           "name": "tenant_id",
           "protocol": "openid-connect",
@@ -112,7 +141,7 @@
       "credentials": [
         {
           "type": "password",
-          "value": "demo",
+          "value": "Aldia-demo-2026",
           "temporary": false
         }
       ],
@@ -133,7 +162,7 @@
       "credentials": [
         {
           "type": "password",
-          "value": "demo",
+          "value": "Aldia-demo-2026",
           "temporary": false
         }
       ],
@@ -154,7 +183,7 @@
       "credentials": [
         {
           "type": "password",
-          "value": "demo",
+          "value": "Aldia-demo-2026",
           "temporary": false
         }
       ],

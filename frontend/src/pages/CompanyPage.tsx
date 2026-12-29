@@ -16,6 +16,7 @@ export function CompanyPage() {
   const [profile, setProfile] = useState<CompanyProfile | null>(null)
   const [attributes, setAttributes] = useState<SectorAttribute[]>([])
   const [saved, setSaved] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!company) return
@@ -31,9 +32,15 @@ export function CompanyPage() {
 
   async function save(e: FormEvent) {
     e.preventDefault()
-    await updateProfile(company!.id, profile!)
-    setSaved(true)
-    refresh()
+    setSaved(false)
+    setError(null)
+    try {
+      await updateProfile(company!.id, profile!)
+      setSaved(true)
+      refresh()
+    } catch (e) {
+      setError(`No se ha podido guardar: ${(e as Error).message}`)
+    }
   }
 
   return (
@@ -82,6 +89,7 @@ export function CompanyPage() {
           <div className="form__actions">
             <button className="button" type="submit">Guardar y recalcular</button>
             {saved && <span role="status">Guardado. Tus obligaciones ya están recalculadas.</span>}
+            {error && <span className="sheet__error" role="alert">{error}</span>}
           </div>
         )}
       </form>

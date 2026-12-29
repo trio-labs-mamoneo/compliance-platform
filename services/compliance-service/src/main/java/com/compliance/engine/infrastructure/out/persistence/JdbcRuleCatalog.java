@@ -111,6 +111,13 @@ class JdbcRuleCatalog implements RuleCatalog {
     }
 
     @Override
+    public int countCustomRules(TenantId tenantId) {
+        return jdbc.sql("select count(*) from rule where tenant_id = :tenant")
+                .param("tenant", tenantId.value())
+                .query(Integer.class).single();
+    }
+
+    @Override
     public boolean deleteCustomRule(TenantId tenantId, String ruleCode) {
         return jdbc.sql("delete from rule where code = :code and tenant_id = :tenant")
                 .param("code", ruleCode)

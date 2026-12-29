@@ -36,9 +36,12 @@ docker compose -f infra/docker-compose.yml --profile app up -d --build
 Con Podman es el mismo comando cambiando `docker` por `podman` (`podman machine start` antes, en Windows). La primera vez tarda varios minutos, porque descarga las imágenes y compila los servicios. Después:
 - App: http://localhost:5173 (el login lo hace Keycloak).
 - Keycloak: http://localhost:8180 (admin/admin).
+- Si ya la tenías de antes del 29/12/2026, Keycloak no recarga solo su configuración. Bórralo todo una vez con `docker compose -f infra/docker-compose.yml --profile app down -v` (**se pierden los datos locales**) y vuelve a levantarla.
 - Para pararla: `docker compose -f infra/docker-compose.yml --profile app down`.
 
-### Usuarios (contraseña `demo` en los dos modos)
+### Usuarios
+Contraseña: `demo` en la opción 1 y `Aldia-demo-2026` en la opción 2 (Keycloak ya exige contraseñas de 12 caracteres).
+
 | Usuario | Rol | Qué ve |
 |---|---|---|
 | `lucia@tallerruiz.test` | Administradora de su empresa | Su empresa; puede editar los datos |
@@ -54,7 +57,10 @@ mvn -pl services/compliance-service spring-boot:run
 mvn -pl services/gateway spring-boot:run
 cd frontend && echo VITE_USE_MOCKS=false > .env && npm run dev
 ```
-Cada servicio en su propia terminal. Swagger: `http://localhost:808{1,2}/swagger-ui.html`.
+Cada servicio en su propia terminal. Swagger está apagado por defecto: arranca el servicio con `SWAGGER_ENABLED=true` y ábrelo en `http://localhost:808{1,2}/swagger-ui.html`.
+
+## Seguridad
+Qué está protegido, cómo se comprueba y qué hacer antes de publicar: [`docs/seguridad.md`](docs/seguridad.md).
 
 ## Añadir un sector
 1. Copia `sector-packs/hosteleria.yaml` y cambia el código, los atributos y las reglas.

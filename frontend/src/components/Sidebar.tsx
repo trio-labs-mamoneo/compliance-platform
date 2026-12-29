@@ -10,6 +10,7 @@ const CLIENT_LINKS = [
   { to: '/calendario', label: 'Calendario' },
   { to: '/obligaciones', label: 'Obligaciones' },
   { to: '/documentos', label: 'Documentos y caducidades' },
+  { to: '/inspeccion', label: 'Carpeta de inspección' },
   { to: '/empresa', label: 'Datos de la empresa' },
 ]
 
