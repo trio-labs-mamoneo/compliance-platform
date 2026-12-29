@@ -1,7 +1,7 @@
 # Empresas de reformas y construcción que trabajan como contratistas o subcontratistas.
 code: REFORMAS-CONSTRUCCION
 name: Reformas y construcción
-version: 0.1.0
+version: 0.2.0
 extendsPacks: [COMMON-ES]
 coveredMunicipalities: []
 attributes:
@@ -48,3 +48,13 @@ rules:
         periodicity: CONTINUOUS
         condition: { attr: genera_rcd, op: eq, value: true }
         legalRef: RD 105/2008
+
+  - code: OBR_CAE
+    scope: STATE
+    authority: INSPECCION_TRABAJO
+    title: Coordinación de actividades empresariales (CAE) con contratas y subcontratas
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: CONTINUOUS
+        condition: { attr: subcontrata, op: eq, value: true }
+        legalRef: Ley 31/1995, art. 24; RD 171/2004

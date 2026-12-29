@@ -48,12 +48,13 @@ class AdminCompanyController {
     }
 
     /** Igual que la respuesta del cliente, más su tenant y su tarifa. */
-    record ClientResponse(UUID id, UUID tenantId, String taxId, String legalName, ProfileDto profile, BillingDto billing) {
+    record ClientResponse(UUID id, UUID tenantId, String taxId, String legalName, ProfileDto profile,
+                          LocalDate registeredOn, BillingDto billing) {
 
         static ClientResponse from(ClientAccount account) {
             var c = account.company();
             return new ClientResponse(c.id(), c.tenantId().value(), c.taxId(), c.legalName(),
-                    ProfileDto.from(c.profile()), BillingDto.from(account.plan()));
+                    ProfileDto.from(c.profile()), c.registeredOn(), BillingDto.from(account.plan()));
         }
     }
 }

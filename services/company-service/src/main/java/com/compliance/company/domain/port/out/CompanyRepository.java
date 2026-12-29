@@ -22,5 +22,6 @@ public interface CompanyRepository {
     /** Sin filtro de tenant: solo para la administración de la plataforma. */
     Optional<Company> findByIdAnyTenant(UUID id);
 
-    boolean existsByTaxId(TenantId tenantId, String taxId);
+    /** Si el tenant ya tiene su empresa dada de alta. */
+    boolean existsAny(TenantId tenantId);
 }

@@ -1,8 +1,8 @@
-// Documentos que caducan. Salen de dos sitios: los que pide la normativa del sector (sus fechas, hasta que
-// exista document-service, se quedan en el navegador) y los que el cliente añade libremente, que se guardan
-// como obligaciones propias y aparecen también en su calendario.
+// Documentos que caducan. Salen de dos sitios: los que pide la normativa del sector (el cliente anota su fecha
+// de caducidad) y los que añade libremente, que se guardan como obligaciones propias.
+// Los dos aparecen también en su calendario.
 import { useRef, useState, type FormEvent } from 'react'
-import { addCustomObligation, removeCustomObligation } from '../api/client'
+import { addCustomObligation, removeCustomObligation, trackObligation } from '../api/client'
 import type { Obligation } from '../api/types'
 import { canManageOwnObligations } from '../auth/keycloak'
 import { daysUntil, dueLabel, fmt, isExpiry, isOwnDocument } from '../lib/format'
@@ -10,7 +10,6 @@ import { useApp } from '../state/AppContext'
 
 export function DocumentsPage() {
   const { user, obligations } = useApp()
-  const [dates, setDates] = useState<Record<string, string>>({})
   const required = obligations.filter(isExpiry)
   const own = obligations.filter(isOwnDocument).sort((a, b) => (a.dueDate ?? '').localeCompare(b.dueDate ?? ''))
   const canEdit = canManageOwnObligations(user)
@@ -36,24 +35,7 @@ export function DocumentsPage() {
         <section className="block">
           <h2>Los que pide la normativa de tu actividad</h2>
           <ul className="docs">
-            {required.map((o) => {
-              const date = o.dueDate ?? dates[o.ruleCode]
-              return (
-                <li key={o.ruleCode} className={`doc ${date && daysUntil(date) <= 30 ? 'is-urgent' : ''}`}>
-                  <div>
-                    <p className="doc__title">{o.title}</p>
-                    <p className="doc__when">{date ? whenText(date) : 'Sin fecha: añádela para recibir el aviso'}</p>
-                  </div>
-                  {!o.dueDate && (
-                    <label className="doc__input">
-                      <span>Fecha de caducidad</span>
-                      <input type="date" value={dates[o.ruleCode] ?? ''}
-                             onChange={(e) => setDates({ ...dates, [o.ruleCode]: e.target.value })} />
-                    </label>
-                  )}
-                </li>
-              )
-            })}
+            {required.map((o) => <RequiredDocument key={o.ruleCode} o={o} canEdit={canEdit} />)}
           </ul>
         </section>
       )}
@@ -62,7 +44,46 @@ export function DocumentsPage() {
 }
 
 const whenText = (date: string) =>
-  daysUntil(date) <= 30 ? `${dueLabel(date)} · caduca el ${fmt.dayMonth(date)}` : `Caduca el ${fmt.dayMonth(date)} de ${date.slice(0, 4)}`
+  daysUntil(date) < 0 ? `Caducó el ${fmt.dayMonth(date)} de ${date.slice(0, 4)}: renuévalo y cambia la fecha`
+    : daysUntil(date) <= 30 ? `${dueLabel(date)} · caduca el ${fmt.dayMonth(date)}` : `Caduca el ${fmt.dayMonth(date)} de ${date.slice(0, 4)}`
+
+/** Documento que exige la normativa: se guarda su fecha de caducidad y, al renovarlo, se cambia. */
+function RequiredDocument({ o, canEdit }: { o: Obligation; canEdit: boolean }) {
+  const { company, refresh } = useApp()
+  const [date, setDate] = useState(o.dueDate ?? '')
+  const [error, setError] = useState<string | null>(null)
+
+  async function save(event: FormEvent) {
+    event.preventDefault()
+    if (!company) return
+    try {
+      await trackObligation(company.id, o.ruleCode, { periodKey: o.periodKey, expiresOn: date })
+      setError(null)
+      refresh()
+    } catch (e) {
+      setError(`No se ha podido guardar: ${(e as Error).message}`)
+    }
+  }
+
+  return (
+    <li className={`doc ${o.dueDate && daysUntil(o.dueDate) <= 30 ? 'is-urgent' : ''}`}>
+      <div>
+        <p className="doc__title">{o.title}</p>
+        <p className="doc__when">{o.dueDate ? whenText(o.dueDate) : 'Sin fecha: añádela para tenerla en tu calendario'}</p>
+        {error && <p className="sheet__error" role="alert">{error}</p>}
+      </div>
+      {canEdit && (
+        <form className="doc__input" onSubmit={save}>
+          <label>
+            <span>Fecha de caducidad</span>
+            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+          </label>
+          <button className="btn" disabled={!date || date === o.dueDate}>Guardar fecha</button>
+        </form>
+      )}
+    </li>
+  )
+}
 
 function OwnDocument({ o, canEdit }: { o: Obligation; canEdit: boolean }) {
   const { company, refresh } = useApp()

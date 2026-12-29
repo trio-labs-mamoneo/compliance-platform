@@ -22,6 +22,7 @@ import java.util.UUID;
  */
 @RestController
 @RequestMapping("/companies")
+@PreAuthorize("hasAnyRole('tenant-admin', 'tenant-user')")
 class CompanyController {
 
     private final RegisterCompanyUseCase register;
@@ -49,14 +50,14 @@ class CompanyController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('tenant-admin', 'partner-professional')")
+    @PreAuthorize("hasRole('tenant-admin')")
     CompanyResponse create(@Valid @RequestBody RegisterCompanyRequest body) {
         var command = new RegisterCompanyCommand(tenant.get(), body.taxId(), body.legalName(), body.profile().toDomain());
         return CompanyResponse.from(register.register(command));
     }
 
     @PutMapping("/{id}/profile")
-    @PreAuthorize("hasAnyRole('tenant-admin', 'partner-professional')")
+    @PreAuthorize("hasRole('tenant-admin')")
     CompanyResponse updateProfile(@PathVariable UUID id, @Valid @RequestBody ProfileDto body) {
         return CompanyResponse.from(updateProfile.updateProfile(tenant.get(), id, body.toDomain()));
     }

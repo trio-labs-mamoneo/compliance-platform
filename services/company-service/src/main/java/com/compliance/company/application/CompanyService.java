@@ -35,8 +35,8 @@ class CompanyService implements RegisterCompanyUseCase, UpdateCompanyProfileUseC
     @Override
     public Company register(RegisterCompanyCommand cmd) {
         Company company = Company.register(cmd.tenantId(), cmd.taxId(), cmd.legalName(), cmd.profile());
-        if (companies.existsByTaxId(cmd.tenantId(), company.taxId())) {
-            throw new DomainException("DUPLICATED_TAX_ID", "Ya existe una empresa con el NIF " + company.taxId());
+        if (companies.existsAny(cmd.tenantId())) {
+            throw new DomainException("COMPANY_ALREADY_REGISTERED", "Tu cuenta ya tiene una empresa dada de alta");
         }
         return companies.save(company);
     }

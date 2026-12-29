@@ -18,7 +18,8 @@ import java.util.UUID;
 
 /**
  * Obligaciones que el cliente añade a su calendario. Cuelga de la ruta de obligaciones de la empresa
- * para pasar por la misma regla del gateway. Las reglas propias son del tenant: el companyId solo da contexto.
+ * para pasar por la misma regla del gateway. Las reglas propias son del tenant,
+ * y al añadir se comprueba que la empresa de la ruta también lo es.
  */
 @RestController
 @RequestMapping("/companies/{companyId}/obligations/custom")
@@ -44,7 +45,7 @@ class CustomObligationController {
     @ResponseStatus(HttpStatus.CREATED)
     Map<String, String> add(@PathVariable UUID companyId, @Valid @RequestBody CustomObligationRequest body) {
         var obligation = new CustomObligation(body.title(), body.notes(), body.firstDate(), body.repeat(), body.document());
-        return Map.of("code", manage.add(tenant.get(), obligation));
+        return Map.of("code", manage.add(tenant.get(), companyId, obligation));
     }
 
     @DeleteMapping("/{code}")

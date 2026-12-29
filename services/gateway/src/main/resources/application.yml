@@ -12,6 +12,8 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/compliance}
+          # Solo tokens de acceso emitidos para esta API: rechaza el id_token y los de otras aplicaciones del realm.
+          audiences: compliance-api
   cloud:
     gateway:
       server:

@@ -1,5 +1,5 @@
 // Administración: sectores cargados en la plataforma y cuántos clientes usa cada uno.
-import { sectorPacks } from '../../api/mocks'
+import { sectorPacks } from '../../api/sectors'
 import { useApp } from '../../state/AppContext'
 
 export function SectorsPage() {

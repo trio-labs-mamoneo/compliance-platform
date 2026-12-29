@@ -38,6 +38,9 @@ public record CustomObligation(String title, String notes, LocalDate firstDate, 
         }
         Objects.requireNonNull(firstDate, "firstDate");
         Objects.requireNonNull(repeat, "repeat");
+        if (!DateRange.isSupported(firstDate)) {
+            throw new DomainException("INVALID_DATE", "La fecha no es válida");
+        }
         title = title.strip();
         notes = notes == null || notes.isBlank() ? null : notes.strip();
     }

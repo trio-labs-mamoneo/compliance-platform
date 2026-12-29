@@ -16,8 +16,12 @@ export interface Obligation {
   dueDate: string | null
   status: ObligationStatus
   legalRef: string | null
-  /** Fecha en que se presentó (solo en DONE). Llegará de obligation_instance. */
-  doneOn?: string
+  /** Fecha en que se hizo (solo en DONE). */
+  doneOn?: string | null
+  /** Justificante que anotó la empresa: número, CSV o dónde está el papel. */
+  reference?: string | null
+  /** Usuario que hizo la última anotación. */
+  updatedBy?: string | null
   /** La ha añadido el propio cliente: la puede borrar. */
   custom?: boolean
   notes?: string | null
@@ -33,6 +37,15 @@ export interface CustomObligationInput {
   repeat: Repeat
   /** Documento que caduca: sale en "Documentos y caducidades". */
   document?: boolean
+}
+
+/** Lo que la empresa anota sobre una obligación. expiresOn solo se usa en los documentos que caducan. */
+export interface TrackingInput {
+  periodKey: string
+  status?: 'PENDING' | 'IN_PROGRESS' | 'DONE'
+  doneOn?: string
+  reference?: string
+  expiresOn?: string
 }
 
 export interface CompanyProfile {

@@ -31,4 +31,10 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - name: Dependencias sin vulnerabilidades conocidas
+        run: npm audit --audit-level=high
       - run: npm run build
+      - name: La versión real no lleva las cuentas de la demo
+        run: |
+          VITE_USE_MOCKS=false npm run build
+          ! grep -rl 'tallerruiz' dist

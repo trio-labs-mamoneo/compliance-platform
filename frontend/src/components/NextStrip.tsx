@@ -1,5 +1,6 @@
 // "Lo próximo": los siguientes plazos como hojas de taco arrancables, de izquierda a derecha.
 import type { Obligation } from '../api/types'
+import { TrackButton } from './TrackButton'
 import { authorityLabel, daysUntil, dueLabel, fmt, ownLabel } from '../lib/format'
 
 const tone = (o: Obligation) => {
@@ -24,7 +25,8 @@ export function NextStrip({ items }: { items: Obligation[] }) {
           <span className="strip__body">
             <span className="strip__title">{o.title}</span>
             <span className="strip__who">{o.custom ? ownLabel(o) : authorityLabel(o.authority)}</span>
-            <span className="strip__when">{dueLabel(o.dueDate!)}</span>
+            <span className="strip__when">{o.status === 'IN_PROGRESS' ? 'En preparación' : dueLabel(o.dueDate!)}</span>
+            <TrackButton o={o} />
           </span>
         </article>
       ))}

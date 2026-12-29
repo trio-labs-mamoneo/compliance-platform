@@ -10,9 +10,9 @@ export function LoginPage() {
   const [password, setPassword] = useState('')
   const [failed, setFailed] = useState(false)
 
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault()
-    setFailed(!signInDemo(email, password))
+    setFailed(!(await signInDemo(email, password)))
   }
 
   return (

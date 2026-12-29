@@ -4,7 +4,7 @@ import com.compliance.common.domain.TenantId;
 import com.compliance.company.domain.model.Company;
 import com.compliance.company.domain.model.CompanyProfile;
 
-/** Da de alta una empresa en un tenant. Un mismo NIF no puede repetirse dentro del tenant. */
+/** Da de alta la empresa de un tenant. Cada cliente es una sola empresa: una segunda alta se rechaza. */
 public interface RegisterCompanyUseCase {
 
     Company register(RegisterCompanyCommand command);

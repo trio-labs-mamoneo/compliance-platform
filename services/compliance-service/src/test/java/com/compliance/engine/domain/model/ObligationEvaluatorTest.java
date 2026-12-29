@@ -55,7 +55,7 @@ class ObligationEvaluatorTest {
 
     private static CompanySnapshot company(String municipality, Map<String, Object> attributes) {
         return new CompanySnapshot(UUID.randomUUID(), new TenantId(UUID.randomUUID()), "Clínica Demo",
-                "AUTONOMO", "SANIDAD-CLINICAS", "ES-AN", municipality, 0, attributes);
+                "AUTONOMO", "SANIDAD-CLINICAS", "ES-AN", municipality, 0, attributes, null);
     }
 
     private static RuleVersion version(String code, Periodicity periodicity, Map<String, Object> condition) {

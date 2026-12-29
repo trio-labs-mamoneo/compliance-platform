@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
+import java.time.LocalDate;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -64,7 +65,7 @@ class RestCompanyDirectory implements CompanyDirectory {
      * Copia local del contrato de company-service: solo los campos que necesita el motor.
      * {@code tenantId} solo viene en el endpoint de administración.
      */
-    record CompanyResponse(UUID id, UUID tenantId, String legalName, Profile profile) {
+    record CompanyResponse(UUID id, UUID tenantId, String legalName, Profile profile, LocalDate registeredOn) {
 
         record Profile(String legalForm, String sectorPack, String regionCode, String municipalityCode,
                        int employees, Map<String, Object> attributes) {
@@ -72,7 +73,7 @@ class RestCompanyDirectory implements CompanyDirectory {
 
         CompanySnapshot toSnapshot(TenantId tenantId) {
             return new CompanySnapshot(id, tenantId, legalName, profile.legalForm(), profile.sectorPack(),
-                    profile.regionCode(), profile.municipalityCode(), profile.employees(), profile.attributes());
+                    profile.regionCode(), profile.municipalityCode(), profile.employees(), profile.attributes(), registeredOn);
         }
     }
 }

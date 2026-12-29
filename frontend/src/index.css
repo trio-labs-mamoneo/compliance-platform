@@ -238,6 +238,7 @@ a.portfolio__row { color: inherit; text-decoration: none; }
   border: 1px solid var(--rule); border-radius: var(--radius-m); background: var(--sheet); color: var(--ink);
   box-shadow: 0 24px 60px rgba(27, 36, 48, 0.22);
 }
+.sheet { text-align: left; }
 .sheet::backdrop { background: rgba(27, 36, 48, 0.45); }
 .sheet[open] { animation: sheet-in 0.18s ease-out; }
 @keyframes sheet-in { from { opacity: 0; transform: translateY(8px); } }
@@ -389,6 +390,34 @@ a.portfolio__row { color: inherit; text-decoration: none; }
 .card--night .card__n { color: #fff; }
 .card__note { font-size: 0.75rem; color: #5a6472; }
 .badge { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 10px; font-weight: 800; font-size: 0.875rem; }
+
+/* ---------- Seguimiento y carpeta de inspección ---------- */
+.row__track { padding: 0; border: 0; background: none; font-size: var(--step--1); font-weight: 600; color: var(--violet); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.row__track:hover { color: var(--ink); }
+.strip__body .row__track { justify-self: start; margin-top: 2px; font-size: 0.75rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.actions .btn { min-height: 44px; border-radius: var(--radius-m); }
+.doc__input label { display: grid; gap: 4px; }
+form.doc__input { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.folder .page__head .button { justify-self: start; margin-top: 8px; }
+.folder__scroll { overflow-x: auto; }
+.folder__table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: var(--step--1); }
+.folder__table th { padding: 6px 12px 6px 0; border-bottom: 1px solid var(--ink); text-align: left; font-weight: 650; }
+.folder__table td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.folder__table th:first-child { width: 44%; }
+.folder__table small { display: block; color: var(--ink-faint); }
+
+@media print {
+  .sidebar, .no-print, .viewing { display: none; }
+  .shell { display: block; background: none; }
+  .main { max-width: none; padding: 0; }
+  .folder { gap: 24px; }
+  .folder__scroll { overflow: visible; }
+  .folder__table { min-width: 0; }
+  .folder h2 { break-after: avoid; }
+  .folder__table thead { display: table-header-group; break-after: avoid; }
+  .folder__table tr { break-inside: avoid; }
+}
 
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {

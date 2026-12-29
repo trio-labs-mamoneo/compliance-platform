@@ -26,6 +26,8 @@ public class PlatformSecurityAutoConfiguration {
     private static final String[] PUBLIC_PATHS = {
             "/actuator/health/**", "/actuator/info", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html"
     };
+    /** Segunda barrera: aunque un controlador de administración olvide su @PreAuthorize, la ruta sigue cerrada. */
+    private static final String[] ADMIN_PATHS = {"/admin/**", "/api/admin/**"};
 
     @Bean
     @ConditionalOnMissingBean
@@ -48,7 +50,10 @@ public class PlatformSecurityAutoConfiguration {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(PUBLIC_PATHS).permitAll()
-                        .anyRequest().authenticated())
+                        .requestMatchers(ADMIN_PATHS).hasRole(Roles.PLATFORM_ADMIN)
+                        // Un token válido pero sin rol de la plataforma no entra en ningún sitio.
+                        .anyRequest().hasAnyRole(Roles.PLATFORM_ADMIN, Roles.TENANT_ADMIN, Roles.TENANT_USER,
+                                Roles.PARTNER_PROFESSIONAL))
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))
                 .build();
     }

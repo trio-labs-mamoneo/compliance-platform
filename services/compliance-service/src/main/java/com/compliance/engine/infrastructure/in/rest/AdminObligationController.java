@@ -1,6 +1,5 @@
 package com.compliance.engine.infrastructure.in.rest;
 
-import com.compliance.engine.domain.model.DateRange;
 import com.compliance.engine.domain.model.Obligation;
 import com.compliance.engine.domain.port.in.EvaluateObligationsUseCase;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -30,8 +29,6 @@ class AdminObligationController {
     List<Obligation> list(@PathVariable UUID companyId,
                           @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                           @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
-        LocalDate start = from != null ? from : LocalDate.now();
-        LocalDate end = to != null ? to : start.plusMonths(12);
-        return evaluate.obligationsForAnyTenant(companyId, new DateRange(start, end));
+        return evaluate.obligationsForAnyTenant(companyId, from, to);
     }
 }

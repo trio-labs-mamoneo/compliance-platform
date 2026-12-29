@@ -1,14 +1,17 @@
 # Aplicación completa en local.
 #   Solo infraestructura (para desarrollar con Maven):  docker compose -f infra/docker-compose.yml up -d
 #   Todo, con la app en http://localhost:5173:           docker compose -f infra/docker-compose.yml --profile app up -d --build
+#
+# Los puertos se abren solo en 127.0.0.1: nadie de tu red llega a la base de datos ni a Keycloak.
+# Las contraseñas por defecto son de desarrollo. Para un servidor, lee antes docs/seguridad.md.
 services:
   postgres:
     image: docker.io/library/postgres:16-alpine
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
       - pgdata:/var/lib/postgresql/data
@@ -22,7 +25,7 @@ services:
     command: start-dev --import-realm
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
-      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak_db
       KC_DB_USERNAME: keycloak
@@ -31,7 +34,7 @@ services:
       KC_HOSTNAME: http://localhost:8180
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
     ports:
-      - "8180:8080"
+      - "127.0.0.1:8180:8080"
     volumes:
       - ./keycloak:/opt/keycloak/data/import:ro
       # Tema de login de Aldía (realm "compliance" → loginTheme "aldia"). En modo dev no se cachea: basta recargar.
@@ -89,7 +92,7 @@ services:
     profiles: [app]
     build: { context: ../frontend, args: { VITE_USE_MOCKS: "false" } }
     ports:
-      - "5173:80"
+      - "127.0.0.1:5173:80"
     depends_on: [gateway, keycloak]
 
 volumes:

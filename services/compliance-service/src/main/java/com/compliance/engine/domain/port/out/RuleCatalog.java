@@ -25,6 +25,8 @@ public interface RuleCatalog {
     /** Guarda una regla propia de un tenant con su versión. */
     void saveCustomRule(RuleVersion version);
 
+    int countCustomRules(TenantId tenantId);
+
     /** Borra una regla propia del tenant. Devuelve false si no existe o no es suya. */
     boolean deleteCustomRule(TenantId tenantId, String ruleCode);
 }

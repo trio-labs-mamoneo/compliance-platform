@@ -6,6 +6,8 @@ import com.compliance.company.domain.model.CompanyProfile;
 import com.compliance.company.domain.port.out.CompanyRepository;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -13,6 +15,8 @@ import java.util.UUID;
 /** Implementa el puerto {@link CompanyRepository} sobre JPA y traduce entre entidad y dominio. */
 @Component
 class CompanyPersistenceAdapter implements CompanyRepository {
+
+    private static final ZoneId SPAIN = ZoneId.of("Europe/Madrid");
 
     private final SpringDataCompanyRepository jpa;
 
@@ -48,8 +52,8 @@ class CompanyPersistenceAdapter implements CompanyRepository {
     }
 
     @Override
-    public boolean existsByTaxId(TenantId tenantId, String taxId) {
-        return jpa.existsByTenantIdAndTaxId(tenantId.value(), taxId);
+    public boolean existsAny(TenantId tenantId) {
+        return jpa.existsByTenantId(tenantId.value());
     }
 
     private static CompanyEntity toEntity(Company c) {
@@ -72,6 +76,7 @@ class CompanyPersistenceAdapter implements CompanyRepository {
     private static Company toDomain(CompanyEntity e) {
         var profile = new CompanyProfile(e.legalForm, e.sectorPack, e.cnae, e.regionCode,
                 e.municipalityCode, e.employees, e.attributes);
-        return new Company(e.id, new TenantId(e.tenantId), e.taxId, e.legalName, profile);
+        return new Company(e.id, new TenantId(e.tenantId), e.taxId, e.legalName, profile,
+                e.createdAt == null ? null : LocalDate.ofInstant(e.createdAt, SPAIN));
     }
 }

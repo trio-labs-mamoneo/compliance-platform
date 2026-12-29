@@ -1,5 +1,5 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import { USE_MOCKS } from './api/client'
 import { Sidebar } from './components/Sidebar'
 import { InkFilter } from './components/Stamp'
 import { AdminCalendarPage } from './pages/admin/AdminCalendarPage'
@@ -10,9 +10,14 @@ import { CalendarPage } from './pages/CalendarPage'
 import { CompanyPage } from './pages/CompanyPage'
 import { Dashboard } from './pages/Dashboard'
 import { DocumentsPage } from './pages/DocumentsPage'
-import { LoginPage } from './pages/LoginPage'
+import { InspectionPage } from './pages/InspectionPage'
 import { ObligationsPage } from './pages/ObligationsPage'
 import { AppProvider, useApp } from './state/AppContext'
+
+// Solo existe en la demo; en producción el login lo pinta Keycloak.
+const LoginPage = import.meta.env.VITE_USE_MOCKS !== 'false'
+  ? lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })))
+  : null
 
 export default function App() {
   return (
@@ -28,7 +33,7 @@ export default function App() {
 function Shell() {
   const { user, loading, error, isAdmin, company } = useApp()
   if (loading) return <p className="boot">Cargando tus obligaciones…</p>
-  if (!user && USE_MOCKS) return <LoginPage />
+  if (!user && LoginPage) return <Suspense fallback={null}><LoginPage /></Suspense>
   if (!user) return <p className="boot">No hemos podido iniciar sesión: {error}</p>
 
   // Las páginas de empresa necesitan una abierta. Un cliente espera a que cargue la suya (también al recargar
@@ -48,6 +53,7 @@ function Shell() {
           <Route path="/calendario" element={companyPage(<CalendarPage />)} />
           <Route path="/obligaciones" element={companyPage(<ObligationsPage />)} />
           <Route path="/documentos" element={companyPage(<DocumentsPage />)} />
+          <Route path="/inspeccion" element={companyPage(<InspectionPage />)} />
           <Route path="/empresa" element={companyPage(<CompanyPage />)} />
           <Route path="/admin" element={adminPage(<ClientsPage />)} />
           <Route path="/admin/clientes/:id" element={adminPage(<ClientDetailPage />)} />

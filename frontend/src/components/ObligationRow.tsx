@@ -3,9 +3,10 @@ import { removeCustomObligation } from '../api/client'
 import type { Obligation } from '../api/types'
 import { canManageOwnObligations } from '../auth/keycloak'
 import { useApp } from '../state/AppContext'
-import { authorityLabel, dueLabel, ownLabel, periodLabel } from '../lib/format'
+import { authorityLabel, dueLabel, isOngoing, ownLabel, periodLabel } from '../lib/format'
 import { DateLeaf } from './DateLeaf'
 import { Stamp } from './Stamp'
+import { TrackButton } from './TrackButton'
 
 /** compact: versión para columnas estrechas, sin hoja de fecha ni periodo. */
 export function ObligationRow({ o, compact = false }: { o: Obligation; compact?: boolean }) {
@@ -19,11 +20,14 @@ export function ObligationRow({ o, compact = false }: { o: Obligation; compact?:
         <p className="row__meta">
           {o.custom ? <span className="tag-own">{ownLabel(o)}</span> : <span>{authorityLabel(o.authority)}</span>}
           {period && !compact && <span>{period}</span>}
+          {o.legalRef && !compact && <span>{o.legalRef}</span>}
+          {o.reference && !compact && <span>Justificante: {o.reference}</span>}
           {o.notes && !compact && <span className="row__notes">{o.notes}</span>}
         </p>
       </div>
       <div className="row__state">
-        {done && o.doneOn ? <Stamp on={o.doneOn} /> : <RowState o={o} />}
+        {done && o.doneOn ? <Stamp on={o.doneOn} word={isOngoing(o) ? 'En regla' : undefined} /> : <RowState o={o} />}
+        {!compact && <TrackButton o={o} />}
         {o.custom && !compact && <RemoveOwn o={o} />}
       </div>
     </li>

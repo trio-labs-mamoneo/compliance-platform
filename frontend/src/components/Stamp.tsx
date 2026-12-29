@@ -2,10 +2,10 @@
 // El borde irregular sale del filtro SVG #stamp-ink, que se declara una vez en <InkFilter />.
 import { fmt } from '../lib/format'
 
-export function Stamp({ on }: { on: string }) {
+export function Stamp({ on, word = 'Presentado' }: { on: string; word?: string }) {
   return (
-    <span className="stamp" aria-label={`Presentado el ${fmt.dayMonth(on)}`}>
-      <span className="stamp__word">Presentado</span>
+    <span className="stamp" aria-label={`${word} el ${fmt.dayMonth(on)}`}>
+      <span className="stamp__word">{word}</span>
       <span className="stamp__date">{fmt.dayMonth(on)}</span>
     </span>
   )
